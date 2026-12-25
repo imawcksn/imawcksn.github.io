@@ -2,7 +2,7 @@
 
 Portfolio of Imam Wicaksono Suherman. One page: a walk down an alley at sunset that ends at night, with four working demos on the way.
 
-The street is modelled on Tyska Skolgränd in Stockholm and drawn live with three.js. Every texture is procedural. The text is plain HTML, so the page reads fine without WebGL or JavaScript.
+The street is modelled on Tyska Skolgränd in Stockholm and drawn live with three.js. Every texture is procedural. The text is plain HTML, so the page reads fine without WebGL or JavaScript. A device that cannot animate the street smoothly gets still pictures of it.
 
 ## Work on it
 

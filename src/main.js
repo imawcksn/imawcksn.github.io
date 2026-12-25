@@ -6,7 +6,7 @@ for(const o of $$('.opening')){for(const s of['l','r']){const i=document.createE
 demos();
 
 const city=$('#city'),sky=$('#sky'),h1=$('h1'),hello=$('.hello'),stops=$$('.stop').map(el=>({el,wall:el.querySelector('.wall'),stage:el.querySelector('.stage'),left:el.dataset.side==='left'})),contact=$('#contact');
-let W=0,H=0,walk=false,keys=[],alley=null;
+let W=0,H=0,walk=false,rest=false,keys=[],alley=null;const quiet=()=>calm.matches||rest;
 
 /* Where the walker stands at each point of the page. d: metres down the alley, t: 0 sunset to 1 night. */
 const WIDE={hero:{d:0,x:0,y:1.7,yaw:0,pitch:0,hy:.846,cx:.5,t:0},hero2:{d:2.6,x:.5,t:.02},
@@ -20,8 +20,9 @@ const TALL={hero:{d:0,x:.4,y:1.7,yaw:0,pitch:0,hy:.86,cx:.42,t:0,f:.46},hero2:{d
 
 function layout(force){
   const w=innerWidth,h=innerHeight;if(!force&&w===W&&Math.abs(h-H)<130&&w<861)return;W=w;H=h;
-  walk=!calm.matches&&!!alley&&W>=1024&&H>=600;root.classList.toggle('walk',walk);root.classList.toggle('still',calm.matches);
+  walk=!quiet()&&!!alley&&W>=1024&&H>=600;root.classList.toggle('walk',walk);root.classList.toggle('still',quiet());
   if(walk&&stops.some(s=>s.wall.scrollHeight>H+2)){walk=false;root.classList.remove('walk')}
+  if(!walk)for(const e of $$('.win:not(.open),.slate:not(.open)')){seen.unobserve(e);seen.observe(e)}
   for(const s of stops){const r=s.el.offsetTop,n=s.el.offsetHeight;s.top=r;s.in=r-.55*H;s.end=walk?r+n-.78*H:r+n-.9*H;s.out=s.end+.56*H;if(!walk){s.wall.style.transform=s.wall.style.opacity='';s.wall.classList.remove('away')}else s.edge=s.wall.offsetWidth}
   if(!walk){h1.style.cssText='';hello.style.cssText=''}
   const S=W/H>1?WIDE:TALL,F=S===WIDE?Math.min(W*.625,H)/H:.46;let cur={...S.hero,f:S.hero.f||F};keys=[{s:0,...cur}];const put=(s,o)=>{cur={...cur,...o};keys.push({s:Math.max(s,keys.at(-1).s+1),...cur})};
@@ -38,8 +39,12 @@ const START=()=>({...keys[0],d:keys[0].d-.9,hy:keys[0].hy+.005});
 /* Draw every wall once, all but transparent, so the graphics card has compiled what the walk needs before it starts. */
 const tick=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 async function warm(){root.classList.add('warm');for(const w of stops){w.wall.classList.remove('away');w.wall.style.opacity=.012;w.wall.style.transform=`translateZ(-60px) rotateY(${w.left?12:-12}deg)`;await tick();w.wall.style.opacity=0;w.away=undefined}root.classList.remove('warm');await tick()}
+/* A machine without graphics acceleration shows itself in the first frames: it gets fewer pixels, then still pictures. */
+let first=[];
+function pace(ms){first.push(ms);if(first.length<10)return;const stuck=first.sort((a,b)=>a-b)[4]>55;first=[];if(!stuck){first=null;return}if(q>.5){q=.5;size();return}
+  first=null;rest=true;q=1;const here=stops.find(w=>scrollY>=w.in&&scrollY<w.out);layout(true);if(here)go(here.el,false);still();addEventListener('scroll',still,{passive:true})}
 /* one frame */
-let sy=scrollY,snap=true,prev=0,px=0,mx=0,born=0,slow=0,count=0,shown=null,busy=false;
+let sy=scrollY,snap=true,prev=0,px=0,mx=0,born=0,slow=0,beat=16,count=0,shown=null,busy=false;
 function place(s,o){
   let clip=null;
   for(const w of stops){const a=s<w.in||s>w.out;if(a!==w.away){w.away=a;w.wall.classList.toggle('away',a);w.wall.style.opacity=a?0:''}if(a)continue;
@@ -53,13 +58,15 @@ function place(s,o){
   return clip}
 function tab(s){let i=-1;marks.forEach((m,j)=>{if(s>=m.y)i=j});if(i===last)return;last=i;const l=$('.lit');l.classList.toggle('none',i<0);if(i<0)return;const r=marks[i].a,p=r.parentNode;l.style.setProperty('--l',r.offsetLeft+'px');l.style.setProperty('--r',p.offsetWidth-r.offsetLeft-r.offsetWidth+'px');$$('.nav a').forEach((a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}
 function frame(now){
-  requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(.05,(now-prev)/1000||.016),raw=now-prev;prev=now;
+  if(rest)return;requestAnimationFrame(frame);if(document.hidden){prev=now;return}const raw=now-prev,dt=Math.min(raw,Math.max(50,beat*1.5))/1000||.016;prev=now;beat+=(Math.min(raw,200)-beat)*.1;
   if(snap){sy=scrollY;snap=false}else{sy+=(scrollY-sy)*(1-Math.exp(-dt*9));if(Math.abs(scrollY-sy)<.3)sy=scrollY}
   const o=at(sy);px+=((fine.matches?mx:0)-px)*(1-Math.exp(-dt*3.2));o.x+=px*.42;o.yaw-=px*.012;
   if(now-born<2600&&scrollY<H*.4){const k=1-clamp((now-born)/2600);o.d-=.9*k**4;o.hy+=.005*k**4}
+  if(first&&now-born>400&&raw<1000)pace(raw);if(rest)return;
+  /* resizing empties the canvas, so it happens before the frame is drawn */
+  if(raw<600&&now-born>1200){slow=slow*.96+Math.min(raw,160)*.04;if(count%50===0){if(slow>25&&q>.5){q=Math.max(.5,q*.82);size();slow=17}else if(slow<17.2&&q<1&&count%600===0){q=Math.min(1,q*1.12);size()}}}
   const clip=walk?place(sy,o):null;tab(scrollY);
   Object.assign(alley.state,o);alley.clip(clip);alley.render(6+(now-born)/1000,count++%2===0||sy!==scrollY);
-  if(raw<120&&now-born>1200){slow=slow*.96+raw*.04;if(count%50===0){if(slow>25&&q>.5){q=Math.max(.5,q*.82);size();slow=17}else if(slow<17.2&&q<1&&count%600===0){q=Math.min(1,q*1.12);size()}}}
 }
 /* reduced motion: a set of still pictures, one per stop, with a short dissolve */
 function still(){const s=scrollY;tab(s);let k=keys[0];for(const c of keys)if(s>=c.s-.2*H)k=c;if(k===shown||busy)return;const paint=()=>{Object.assign(alley.state,k);alley.render(6)};if(!shown){shown=k;paint();return}
@@ -67,7 +74,7 @@ function still(){const s=scrollY;tab(s);let k=keys[0];for(const c of keys)if(s>=
 
 /* getting around */
 let ride=0;const stopRide=()=>{cancelAnimationFrame(ride);ride=0};for(const e of['wheel','touchstart','keydown'])addEventListener(e,stopRide,{passive:true});
-function go(el,smooth){const y=clamp(Math.round(el.getBoundingClientRect().top+scrollY+(walk||el===contact||el.id==='top'?1:.30*H)),0,root.scrollHeight-innerHeight);stopRide();if(!smooth||calm.matches){scrollTo(0,y);snap=true;return}
+function go(el,smooth){const y=clamp(Math.round(el.getBoundingClientRect().top+scrollY+(walk||el===contact||el.id==='top'?1:.30*H)),0,root.scrollHeight-innerHeight);stopRide();if(!smooth||quiet()){scrollTo(0,y);snap=true;return}
   const from=scrollY,t0=performance.now(),n=clamp(500+Math.abs(y-from)/H*150,650,1900);const f=t=>{const k=clamp((t-t0)/n),e=k<.5?8*k**4:1-(-2*k+2)**4/2;scrollTo(0,mix(from,y,e));ride=k<1?requestAnimationFrame(f):0};ride=requestAnimationFrame(f)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;const n=$(a.hash);if(!n)return;e.preventDefault();history.pushState(null,'',a.hash);const h=n.id==='work'?$('#h-ppn'):n.querySelector('h1,h2')||n;h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});go(n,e.detail>0)});
 addEventListener('popstate',()=>{go(location.hash&&$(location.hash)||$('#top'),false)});
@@ -76,7 +83,7 @@ const copy=$('[data-copy]'),label=$('[data-copy-label]');let back=0;label.setAtt
 copy.onclick=async()=>{try{await navigator.clipboard.writeText('imamwicaksonosuherman@gmail.com');label.textContent='Copied';copy.classList.add('copied')}catch{const r=document.createRange();r.selectNodeContents($('.mail>a'));getSelection().removeAllRanges();getSelection().addRange(r);label.textContent='Selected, press Ctrl C'}clearTimeout(back);back=setTimeout(()=>{label.textContent='Copy address';copy.classList.remove('copied')},1900)};
 
 /* shutters and windows, when the page is read as a plain column */
-const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!walk){e.target.classList.add('open');seen.unobserve(e.target)}}),{threshold:.3});$$('.win,.slate').forEach(e=>seen.observe(e));
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!walk){e.target.classList.add('open');seen.unobserve(e.target)}}),{threshold:.3});
 
 layout(true);tab(scrollY);addEventListener('scroll',()=>{if(!alley)tab(scrollY)},{passive:true});
 (async()=>{
@@ -85,7 +92,7 @@ layout(true);tab(scrollY);addEventListener('scroll',()=>{if(!alley)tab(scrollY)}
   performance.mark('loaded');alley=createAlley({canvas:city,sky,still:calm.matches});await alley.ready;const keep=location.hash&&$(location.hash);layout(true);if(keep)go(keep,false);
   city.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('lit-up')});
   addEventListener('pointermove',e=>{mx=e.clientX/W-.5},{passive:true});
-  let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{layout();shown=null;snap=true;if(calm.matches)still()},120)});calm.addEventListener('change',()=>location.reload());
+  let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{layout();shown=null;snap=true;if(quiet())still()},120)});calm.addEventListener('change',()=>location.reload());
   if(!calm.matches){Object.assign(alley.state,START());alley.render(6);performance.mark('first');if(walk)await warm();performance.mark('warm')}root.classList.add('lit-up');
-  if(calm.matches){still();addEventListener('scroll',still,{passive:true})}else{born=prev=performance.now();slow=16;requestAnimationFrame(frame)}
+  if(quiet()){still();addEventListener('scroll',still,{passive:true})}else{born=prev=performance.now();slow=16;requestAnimationFrame(frame)}
 })().catch(e=>{if(e)console.error(e);root.classList.add('flat')});
