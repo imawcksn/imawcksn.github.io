@@ -148,7 +148,13 @@ export const glowFrag=`precision highp float;varying vec3 vC;void main(){float r
 // thin glowing lines: signal rings, inspection marks, light cones
 export const wireVert=`varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const wireFrag=`precision highp float;uniform vec3 uC;uniform float uA,uKind,uP;varying vec2 vU;varying vec3 vW;void main(){float a=1.;if(uKind<.5)a=smoothstep(1.,.0,1.-vU.y)*pow(1.-abs(vU.x*2.-1.),1.6);else if(uKind<1.5){float r=length(vU-.5)*2.;a=smoothstep(.10,.0,abs(r-uP))*(1.-uP);}else if(uKind>2.5){float r=length(vU-.5)*2.,g=atan(vU.y-.5,vU.x-.5)/6.2832+.5;float t=.030+.012*sin(g*9.+1.);r+=.02*sin(g*12.6+.6);a=smoothstep(t+.02,t,abs(r-.90))*step(g,uP);}else{float r=length(vU-.5)*2.,g=atan(vU.y-.5,vU.x-.5)/6.2832+.5;a=smoothstep(.09,.05,abs(r-.86))*step(g,uP)+smoothstep(.075,.04,abs(r-.86))*.85*(1.-step(g,uP));}gl_FragColor=vec4(uC*a*uA,uKind>1.5?a*uA:0.);}`;
-// The rooms of the office. A room is a drawing in thin lines until its light reaches it: uFl is where the light starts and how far it has come.
+// the water the ferry leaves behind: two arms that spread, and the churn of its screws between them
+export const wakeVert=`varying vec2 vU,vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+export const wakeFrag=`precision highp float;uniform sampler2D uNoise;uniform float uTime,uA;uniform vec3 uK[5];varying vec2 vU,vW;float tn(vec2 p){return texture2D(uNoise,p/64.).r;}
+void main(){float y=vU.y,e=abs(vU.x*2.-1.)/mix(.40,1.,sqrt(y)),n=tn(vW*vec2(1.3,.42)+vec2(0.,uTime*1.3))*.55+tn(vW*vec2(3.1,1.3)+vec2(uTime*.4,-uTime*.8))*.45,lace=smoothstep(.74,.98,1.-abs(2.*n-1.));
+  float arm=smoothstep(.30,0.,abs(e-.70))*pow(1.-y,1.6),churn=smoothstep(.66,.0,e)*exp(-y*5.),a=clamp((arm*(.10+.90*lace)+churn*(.30+.70*lace))*smoothstep(0.,.03,y)*uA,0.,.85);
+  gl_FragColor=vec4(mix(uK[0],vec3(1.,.97,.98),.40)*a,a);}`;
+// The rooms of the office. A room lies in the last light of the evening until its lamps reach it: uFl is where the light starts and how far it has come.
 // pivq holds the point a piece moves around and, in its last number, how it moves (office.js) and its own rhythm. uAct: curtain, raised hands, applause, seconds since the light came on.
 // uWave is a ripple that runs out from Imam after a right answer
 export const roomVert=`uniform float uRaise,uTime,uWave;uniform vec4 uFl,uAct;attribute vec3 color;attribute vec4 auxq,pivq;varying vec3 vW,vN,vC;varying vec4 vA;varying vec2 vU;
@@ -170,13 +176,25 @@ void main(){mat4 M=modelMatrix;vec3 p=position;
   vC*=instanceColor;
 #endif
   vA=auxq/2048.;vU=uv;gl_Position=projectionMatrix*viewMatrix*w;}`;
+// uLed: the ledges of the building, how high each one is and how bright the light under it
 export const roomFrag=`precision highp float;
 #define LAMPS 7
-uniform sampler2D uMap,uNoise;uniform vec4 uLamp[LAMPS];uniform vec3 uLampC[LAMPS];uniform vec4 uFl;uniform vec3 uPa,uIn,uAmb;uniform float uLit,uTime;
+uniform sampler2D uMap,uNoise;uniform vec4 uLamp[LAMPS];uniform vec3 uLampC[LAMPS];uniform vec4 uFl,uLed[9];uniform vec3 uPa,uAmb;uniform float uLit,uTime,uWin;
 varying vec3 vW,vN,vC;varying vec4 vA;varying vec2 vU;
 float tn(vec2 p){return texture2D(uNoise,p/64.).r;}
+// sandstone in the evening sun: slabs, the shade under each ledge, the lamps in it, and clouds that pass over
+vec3 stone(vec3 w,vec3 N){vec2 p=vec2(w.x+32.,w.y);
+  if(N.z<.5)return uPa*(N.y>.5?vec3(1.06,1.05,1.02):N.y<-.5?vec3(.60,.47,.50):N.x>.5?vec3(.80,.64,.66):vec3(.66,.52,.60));
+  float up=1e3,on=0.;for(int i=0;i<9;i++){float d=uLed[i].x-w.y;if(d>0.&&d<up){up=d;on=uLed[i].y;}}
+  vec2 s=vec2(2.1,1.05),g=p/s;g.x+=.5*step(.5,fract(floor(g.y)*.5));vec2 e=(.5-abs(fract(g)-.5))*s,fw=fwidth(p);
+  float j=1.-smoothstep(.007,.007+max(fw.x,fw.y),min(e.x,e.y)),id=fract(sin(dot(floor(g),vec2(12.9,78.2)))*43758.5);
+  float k=1.+((id-.5)*.035+(tn(p*1.7)-.5)*.05+(tn(p*vec2(9.,13.))-.5)*.05-.10*j);
+  vec3 c=uPa*k*mix(vec3(1.),vec3(.955,.925,.945),smoothstep(.35,.75,tn(p*.42+vec2(uTime*.03,3.))));
+  c*=1.-.26*exp(-up*8.);
+  float x=(fract(p.x/1.3+.5)-.5)*1.3,r=up+.03,a=x/(r*.52+.03);c+=vec3(.95,.74,.44)*on*exp(-a*a)*exp(-r*1.25)*.34;
+  return c;}
 void main(){
-  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(cameraPosition-vW);float nv=max(dot(N,V),0.);vec2 fu=max(fwidth(vU),vec2(1e-5));
+  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(cameraPosition-vW);float nv=max(dot(N,V),0.);
   float d=distance(vW,uFl.xyz),e=max(.01,fwidth(d)*.75),on=uFl.w<=0.?0.:smoothstep(-e,e,uFl.w-d);
 #ifdef SOFT
   vec2 q=vU*2.-1.;gl_FragColor=vec4(0.,0.,0.,pow(max(1.-dot(q,q),0.),1.4)*vA.w*on);return;
@@ -185,19 +203,11 @@ void main(){
   vec4 tx=texture2D(uMap,vU);if(tx.a<.5)discard;
   if(vA.y>4.5){gl_FragColor=vec4(tx.rgb,1.);return;}
 #endif
+  if(vA.y>5.5){gl_FragColor=vec4(vC*vA.x*mix(vec3(.46,.33,.42),vec3(1.10,.98,.88),dot(N,vec3(.30,.76,.57))*.5+.5),1.);return;}
   if(vA.y>4.5){gl_FragColor=vec4(vC*mix(.45,1.,uLit),1.);return;}
-  if(vA.y>3.5){gl_FragColor=vec4(uPa*(1.+.55*step(.5,abs(N.x))),1.);return;}
-  vec3 pp=uPa;
-  if(on<1.&&vA.y<2.5){float ln;
-#ifdef SIGN
-    ln=.34*smoothstep(.30,.80,dot(tx.rgb,vec3(.33)));
-#else
-    if(vA.y>1.5){vec2 q=min(vU,1.-vU)/fu;ln=1.-smoothstep(.7,1.7,min(q.x,q.y));}else ln=vA.y>.9?0.:smoothstep(.50,.30,nv);
-#endif
-    // a glint runs along the lines while the room waits
-    ln*=.60+.40*sin(vW.x*1.1+vW.y*.8-vW.z*.6-uTime*1.5);
-    pp=mix(mix(uPa,uIn,.05)*(.94+.06*max(dot(N,vec3(.37,.65,.66)),0.)),uIn,ln);
-    if(on<=0.){gl_FragColor=vec4(pp,1.);return;}}
+  if(vA.y>3.5){gl_FragColor=vec4(stone(vW,N),1.);return;}
+  // how much of what we see is lamp light; the rest is the evening
+  float lamp=(vA.y>2.5?1.:on)*uLit;
   vec3 alb=pow(vC,vec3(2.2)),spec=vec3(0.),an=abs(N);vec2 u=an.y>.6?vW.xz:(an.x>an.z?vW.zy:vW.xy);float ao=vA.x,refl=0.;
 #ifdef SOLID
   float gr=(.88+.16*tn(u*1.3)+.10*tn(u*7.+.5))*mix(1.,.84+.16*tn(vec2(u.x*2.2,u.y*.18)),step(an.y,.6)*.7);alb*=mix(gr,1.,vA.z);
@@ -209,22 +219,23 @@ void main(){
   tx.rgb*=vC;alb=pow(tx.rgb,vec3(2.2));refl=mix(.04,.6,pow(1.-nv,4.))*vA.z;
 #endif
   vec3 lit=uAmb*(.72+.28*N.y)*ao;
-  for(int i=0;i<LAMPS;i++){vec3 q=uLamp[i].xyz-vW;float r2=dot(q,q),r=uLamp[i].w;if(r2>r*r)continue;float fa=1.-r2/(r*r);fa*=fa;vec3 l=q/sqrt(r2);lit+=uLampC[i]*max(dot(N,l)*.86+.14,0.)*fa/(.6+r2*.09)*mix(.6,1.,ao);
+  if(lamp>0.)for(int i=0;i<LAMPS;i++){vec3 q=uLamp[i].xyz-vW;float r2=dot(q,q),r=uLamp[i].w;if(r2>r*r)continue;float fa=1.-r2/(r*r);fa*=fa;vec3 l=q/sqrt(r2);lit+=uLampC[i]*max(dot(N,l)*.86+.14,0.)*fa/(.6+r2*.09)*mix(.6,1.,ao);
 #ifndef SOLID
     vec3 h=normalize(l+V);spec+=uLampC[i]*pow(max(dot(N,h),0.),40.)*fa*refl*.5/(1.+r2*.02);
 #endif
   }
-  vec3 c=(alb*lit+spec)*uLit;
+  // the evening: violet from the sky in front, orange through the windows behind
+  float zi=vW.z+20.;vec3 eve=mix(vec3(.30,.17,.26),vec3(.52,.34,.40),N.y*.5+.5)*mix(1.,.72,smoothstep(0.,-6.,zi))*mix(.55,1.,ao)+uWin*vec3(1.05,.42,.18)*smoothstep(-1.6,-6.2,zi)*(.25+.75*max(dot(N,vec3(0.,.55,-.83)),0.));
+  vec3 c=mix(alb*eve,alb*lit+spec,lamp);
 #ifndef SOLID
-  c=c*(1.-refl*.5)+mix(vec3(.05,.05,.055),vec3(.44,.42,.42),smoothstep(-.35,.8,reflect(-V,N).y))*refl*(.55+.45*ao)*uLit;
+  c=c*(1.-refl*.5)+mix(vec3(.05,.05,.055),vec3(.44,.42,.42),smoothstep(-.35,.8,reflect(-V,N).y))*refl*(.55+.45*ao)*mix(vec3(.8,.5,.5),vec3(1.),lamp);
 #endif
 #ifdef EMIT
-  c=(alb*(.25+2.6*vA.w)+alb*lit*.15)*uLit;
+  c=mix(alb*eve,alb*(.25+2.6*vA.w)+alb*lit*.15,lamp);
 #endif
 #ifdef SIGN
-  c+=pow(tx.rgb,vec3(2.2))*vA.w*.95*mix(.25,1.,uLit);
+  c+=pow(tx.rgb,vec3(2.2))*vA.w*.95*mix(.12,1.,lamp);
 #endif
   // the edge of the light is a little brighter than what it leaves behind
-  c+=vec3(1.,.78,.46)*exp(-max(uFl.w-d,0.)*5.)*.55*step(uFl.w,900.);
-  c=c*(1.+c*.12)/(1.+c*.62);c=pow(max(c,0.),vec3(1./2.2));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.08);
-  if(vA.y<2.5)c=mix(pp,c,on);gl_FragColor=vec4(c,1.);}`;
+  c+=vec3(1.,.78,.46)*exp(-max(uFl.w-d,0.)*5.)*.55*step(uFl.w,900.)*on;
+  c=c*(1.+c*.12)/(1.+c*.62);c=pow(max(c,0.),vec3(1./2.2));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.08);gl_FragColor=vec4(c,1.);}`;

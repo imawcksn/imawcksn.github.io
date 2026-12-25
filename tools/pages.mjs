@@ -18,7 +18,7 @@ const defs=`<svg width="0" height="0" class="defs" aria-hidden="true" focusable=
 <symbol id="i-check" viewBox="0 0 20 20"><path d="m4.5 10.5 3.7 3.7 7.3-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-down" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.5 4.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8a.8.8 0 0 0-1.2.7Z" fill="currentColor"/></symbol>
-<symbol id="i-truck" viewBox="0 0 34 18"><rect x="1" y="3" width="21" height="10" rx="4.5" fill="currentColor"/><path d="M24 13V5.5c0-.8.7-1.5 1.5-1.5h3c.6 0 1.1.3 1.3.8L32.5 9c.3.5.5 1 .5 1.6V13Z" fill="currentColor"/><g fill="currentColor" stroke="var(--bar)" stroke-width="1.6"><circle cx="7" cy="14" r="3"/><circle cx="14" cy="14" r="3"/><circle cx="28" cy="14" r="3"/></g></symbol>
+<symbol id="i-truck" viewBox="0 0 34 18"><mask id="arch"><path fill="#fff" d="M0 0h34v18H0z"/><circle cx="7" cy="14" r="3.8"/><circle cx="14" cy="14" r="3.8"/><circle cx="28" cy="14" r="3.8"/></mask><g fill="currentColor"><g mask="url(#arch)"><rect x="1" y="3" width="21" height="10" rx="4.5"/><path d="M24 13V5.5c0-.8.7-1.5 1.5-1.5h3c.6 0 1.1.3 1.3.8L32.5 9c.3.5.5 1 .5 1.6V13Z"/></g><circle cx="7" cy="14" r="2.5"/><circle cx="14" cy="14" r="2.5"/><circle cx="28" cy="14" r="2.5"/></g></symbol>
 </svg>`;
 
 const D={
@@ -43,10 +43,9 @@ ${floor(6,lang,t.next.title,t.next.items.map(([a,b])=>`<p>${e('b',a+'.')} ${e('s
 </section>
 
 <section id="pertamina" aria-labelledby="h-ppn">
-${sheet({side:'right',cam:'ppn',colour:'red'},`<header><h2 id="h-ppn">Pertamina Patra Niaga</h2>${e('p',t.pertamina.meta,'class="meta"')}</header>${e('p',t.pertamina.lead)}<p class="stack">${t.pertamina.stack}</p>`)}
-${sheet({side:'left',cam:'systems',colour:'teal',label:'h-systems'},`${e('h3',t.pertamina.systemsTitle,'id="h-systems"')}${rows(t.pertamina.systems)}${ON.includes('pertamina')?e('a',t.pertamina.more,`class="btn quiet" href="${href(lang,'pertamina')}" data-a="href"`):''}`)}
-${sheet({side:'right',cam:'care',colour:'lime',label:'h-care'},`${e('h3',t.pertamina.careTitle,'id="h-care"')}${rows(t.pertamina.care)}`)}
+${sheet({side:'right',cam:'ppn',colour:'red'},`<header><h2 id="h-ppn">Pertamina Patra Niaga</h2>${e('p',t.pertamina.meta,'class="meta"')}</header>${e('p',t.pertamina.lead)}<p class="stack">${t.pertamina.stack}</p>${ON.includes('pertamina')?e('a',t.pertamina.more,`class="btn quiet" href="${href(lang,'pertamina')}" data-a="href"`):''}`)}
 </section>
+<div class="ride"></div>
 
 <section id="blueray" aria-labelledby="h-blueray">${sheet({side:'right',cam:'blueray',colour:'cobalt'},`<header><h2 id="h-blueray">Blueray Cargo</h2>${e('p',t.blueray.meta,'class="meta"')}</header>${e('p',t.blueray.lead)}${rows(t.blueray.rows)}${D.track(t)}`)}</section>
 
@@ -71,7 +70,7 @@ ${contact(t)}`};
 
 const brief=t=>{const b=t.brief;return`<section class="brief" id="brief" aria-labelledby="h-brief"><div class="page">
 <div class="who"><img src="/assets/imam.webp" alt="" width="240" height="240" loading="lazy"><h2 id="h-brief">Imam Wicaksono Suherman</h2>${e('p',t.hello)}<p class="ways"><a href="mailto:${MAIL}">${MAIL}</a><a href="https://www.linkedin.com/in/imawcksn/">linkedin.com/in/imawcksn</a><a href="https://github.com/imawcksn">github.com/imawcksn</a></p><div class="go only-js"><button type="button" class="btn" data-back>${e('span',b.back)}</button><button type="button" class="btn quiet" data-print>${e('span',b.print)}</button></div></div>
-<div class="what">${e('h3',b.work)}<ul class="roles">${b.roles.map(([d,c,r,w])=>`<li>${e('span',d,'class="when"')}<div><b>${c}</b> ${e('span',r,'class="role"')}${e('p',w)}</div></li>`).join('')}</ul>${e('h3',b.systems)}<ul class="systems">${t.pertamina.systems.map(([a,x])=>`<li>${e('b',a)} ${e('span',x)}</li>`).join('')}</ul><dl><div>${e('dt',b.tools)}${e('dd',b.toolsText)}</div><div>${e('dt',b.school)}${e('dd',b.schoolText)}</div></dl></div>
+<div class="what">${e('h3',b.work)}<ul class="roles">${b.roles.map(([d,c,r,w])=>`<li>${e('span',d,'class="when"')}<div><b>${c}</b> ${e('span',r,'class="role"')}${e('p',w)}</div></li>`).join('')}</ul><dl><div>${e('dt',b.tools)}${e('dd',b.toolsText)}</div><div>${e('dt',b.school)}${e('dd',b.schoolText)}</div></dl></div>
 </div></section>`};
 
 function page(lang,which,t){const main=which==='home',s=t.sub,title=main?t.title:s.title,about=main?t.about:s.hello,nav=main?t.nav:s.nav,other=l=>href(l,which);

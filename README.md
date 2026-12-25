@@ -1,6 +1,6 @@
 # imawcksn.github.io
 
-Portfolio of Imam Wicaksono Suherman, in English and Indonesian. The page starts on a street in Jakarta at sunset and turns into an office building. Each floor shows one part of the work, drawn in thin lines until Imam walks in and the lights come on, and most floors have a small job to try. After the building the road goes on past the companies he has worked for.
+Portfolio of Imam Wicaksono Suherman, in English and Indonesian. The page starts on a street in Jakarta at sunset and turns into a sandstone office building with a garden on its roof. Each floor shows one part of the work, in evening light until Imam walks in and the lamps come on, and most floors have a small job to try. After the building the road goes on past the companies he has worked for.
 
 A button in the menu opens a 30-second version on one page, which also prints.
 
@@ -23,7 +23,7 @@ npm run poster    # redraws the still pictures and the share image (needs Python
 - `src/acts.js`, `figure.js`: what happens in the rooms, and the people who can walk, sit, point and cheer
 - `src/places.js`, `rides.js`, `signs.js`, `people.js`: the road, the traffic, the signs and everyone in them
 - `src/world.js`, `glsl.js`, `light.js`: rendering, shaders and the time of day; `yard.js` builds shapes off the main thread
-- `src/main.js`: scrolling and the camera; `lift.js`: the building on the page; `page.js`: language, videos and the 30-second version; `demos.js`: the jobs and demos
+- `src/main.js`: scrolling and the camera; `lift.js`: the building on the page; `tone.js`: the menu without a background, whose words turn light or dark with what is behind them; `page.js`: language, videos and the 30-second version; `demos.js`: the jobs and demos
 - `tools/`: checks and measurements, each explained in its first line. `node tools/check.mjs line` runs one part of the checks
 
 GitHub Pages serves the repository root from `main`.

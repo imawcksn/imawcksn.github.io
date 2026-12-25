@@ -184,45 +184,7 @@
   "meta": "Software engineer, penuh waktu lewat PT Mitra Transformasi Digital. Sejak April 2026.",
   "lead": "Saya membangun perangkat lunak di balik pengiriman BBM dan LPG: aplikasi yang dipakai sopir dan SPBU, situs tempat kantor bekerja, dan layanan di belakang keduanya. Saya menggali kebutuhan dari penggunanya, merekomendasikan solusi kepada pemangku kepentingan, lalu merilis dan terus memperbaikinya.",
   "stack": "TypeScript, Vue, Next.js, Capacitor, C#, .NET, MongoDB, SQL Server",
-  "systemsTitle": "Sistem utama yang saya bangun",
-  "systems": [
-   [
-    "Penerimaan mobil tangki",
-    "Setiap pemeriksaan mobil tangki baru, dari pengajuan pertama sampai laporan yang ditandatangani."
-   ],
-   [
-    "Pengiriman yang berganti kendaraan",
-    "Dari truk ke kapal lalu ke truk lagi. Setiap serah terima tercatat, juga saat tidak ada sinyal."
-   ],
-   [
-    "Penerimaan di SPBU",
-    "Posisi truk di peta langsung, pemeriksaan bongkar, dan klaim kekurangan, di satu tempat."
-   ],
-   [
-    "Absensi dan cek kendaraan",
-    "Jadwal kerja sopir, dan pemeriksaan kendaraan sebelum berangkat."
-   ]
-  ],
-  "more": "Lihat cara kerjanya",
-  "careTitle": "Cara saya terus memperbaikinya",
-  "care": [
-   [
-    "Aturan di dalam kode",
-    "Saya menulis aturan lint sendiri dan menetapkan batas arsitektur, supaya kesalahan yang sudah dikenal tertangkap lebih awal."
-   ],
-   [
-    "Keputusan yang tertulis",
-    "Saya menyimpan catatan singkat untuk tiap pilihan penting beserta alasannya."
-   ],
-   [
-    "Tes untuk bug",
-    "Saya munculkan bug itu lewat tes, baru memperbaikinya, supaya tidak kembali diam-diam."
-   ],
-   [
-    "Kembali ke pengguna",
-    "Saya tunjukkan versi barunya kepada pengguna, lalu memakai informasi dari mereka untuk memilih perbaikan berikutnya."
-   ]
-  ]
+  "more": "Lihat cara kerjanya"
  },
  "learnTitle": "Orang yang saya pelajari",
  "people": [
@@ -247,7 +209,6 @@
   "back": "Kembali ke tur lengkap",
   "print": "Cetak",
   "work": "Pengalaman kerja",
-  "systems": "Sistem utama yang saya bangun",
   "tools": "Alat",
   "school": "Sekolah dan bahasa Inggris",
   "roles": [

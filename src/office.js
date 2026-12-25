@@ -1,12 +1,12 @@
 // The seven rooms of the "What I do" building. Every room is built around its own floor line, open at z 0, and hung at the height of its text.
 // The palette is wood, plaster, slate and cream. Yellow is Imam and what comes of his work, red is only ever a mistake.
-// seed says how a surface is drawn while its room is still dark: 1 not at all, 2 a flat side with light on its edges, 3 the shirt that is lit from the start, 4 the front of the building, 5 flat colour.
+// seed says how a surface is drawn: 3 the shirt that is lit from the start, 4 the sandstone of the building, 5 flat colour, 6 outdoors in the evening sun. Everything else waits in the evening light for the lamps of its room.
 import {Matrix4} from 'three';
 import {Bag,box as box0,rod,limb,ball,lathe,local as local0,at} from './kit.js';
 import {uv} from './walls.js';
 const WARM=[1,.76,.50],WHITE=[1,.93,.84],COOL=[.74,.84,1],RED=[1,.25,.18],GREEN=[.82,.96,.90];
 const INK='#22252c',SLATE='#3a3e46',OAK='#a17a52',WALNUT='#5e4735',CREAM='#e9e3d7',STEEL='#8a9097',YELLOW='#ffc21a';
-const box=(b,m,M,x0,x1,y0,y1,z0,z1,c,o)=>box0(b,m,M,x0,x1,y0,y1,z0,z1,c,{seed:2,...o}),local=(b,m,M,p,c,o)=>local0(b,m,M,p,c,{seed:2,...o});
+const box=box0,local=local0;
 const mul=(M,x,y,z,ry=0)=>M?M.clone().multiply(at(x,y,z,ry)):at(x,y,z,ry),pt=(M,[x,y,z])=>{const e=M?M.elements:null;return e?[x+e[12],y+e[13],z+e[14]]:[x,y,z]};
 // how a piece moves (see roomVert): 1 jumps up as the light passes, 2 hangs and swings, 3 leaves, 4 someone in the audience, 5 a raised hand, 6 a curtain
 let beat=.1;const part=(b,M,p,kind,f)=>{beat=(beat+.382)%1;b.pin(...pt(M,p),kind,beat);f();b.pin()};
@@ -21,10 +21,12 @@ export const REACH=X+.35,DOOR=[-4.42,-4.15];
 function room(h,o,fill){const P={b:new Bag(),lamps:[],glows:[],folk:[],win:o.win??1,h,y:0},b=P.b,{wall,floor=OAK,win=1,D=5.6,slats=0,door=1}=o;
   box(b,'solid',null,-REACH,REACH,-.34,0,-D-.3,0,'#fff',{seed:4});box(b,'solid_far',null,-REACH,REACH,-.34,0,-DEEP,-D-.3,'#fff',{seed:4});box(b,'solid',null,-X,X,0,.02,-D,-.02,floor);
   for(const s of[-1,1]){const a=s<0?[-REACH,-X]:[X,REACH];box(b,'solid',null,a[0],a[1],0,h,-D-.3,0,'#fff',{seed:4});if(D+.3<DEEP)box(b,'solid_far',null,a[0],a[1],0,h,-DEEP,-D-.3,'#fff',{seed:4});local(b,'solid',null,[[s*(X-.01),0,0],[s*(X-.01),0,-D],[s*(X-.01),h,-D],[s*(X-.01),h,0]],wall,{aos:[1,.62,.55,.9]});
-    local(b,'solid',null,[[s*(X-.03),.02,0],[s*(X-.03),.02,-D],[s*(X-.03),.12,-D],[s*(X-.03),.12,0]],INK,{seed:0})}
+    local(b,'solid',null,[[s*(X-.03),.02,0],[s*(X-.03),.02,-D],[s*(X-.03),.12,-D],[s*(X-.03),.12,0]],INK)}
+  // windows in the side of the building, with the sunset in their glass
+  for(const z of[-1.9,-4.7,-7.5]){const x=REACH+.012,y0=.85,y1=Math.min(h-.5,2.6);box(b,'solid_far',null,REACH-.05,x,y0-.07,y1+.07,z-1.77,z+.07,'#6b4a40',{seed:6});for(let i=0;i<4;i++)for(let k=0;k<2;k++){const a=y0+(y1-y0)*i/4,c=y0+(y1-y0)*(i+1)/4,e=z-.87*k;local(b,'solid_far',null,[[x+.006,a,e],[x+.006,a,e-.83],[x+.006,c,e-.83],[x+.006,c,e]],['#ffb574','#f58f74','#c56f83','#8d5d8c'][i],{seed:5})}box(b,'solid_far',null,REACH-.02,REACH+.10,y0-.15,y0-.07,z-1.85,z+.15,'#fff',{seed:4})}
   local(b,'solid',null,[[-X,h-.01,0],[X,h-.01,0],[X,h-.01,-D],[-X,h-.01,-D]],o.top||'#cfcac1',{ao:.62,z:1});
-  if(win){const y0=.85,y1=h-.45;box(b,'solid',null,-X,X,0,y0,-D-.2,-D,wall,{ao:.8});box(b,'solid',null,-X,X,y1,h,-D-.2,-D,wall,{ao:.75});const n=win===2?5:4;for(let i=0;i<=n;i++){const x=-X+2*X*i/n;box(b,'solid',null,x-.05,x+.05,y0,y1,-D-.14,-D-.02,INK)}box(b,'gloss',null,-X,X,y0-.03,y0+.04,-D-.16,-D+.18,CREAM);if(slats)for(let x=-X+.06;x<X;x+=.135)box(b,'solid',null,x,x+.07,.02,y0-.04,-D,-D+.035,OAK,{seed:0,ao:.8})}
-  else{box(b,'solid',null,-X,X,0,h,-D-.2,-D,wall,{ao:.82});if(slats)for(let x=slats[0];x<slats[1];x+=.135)box(b,'solid',null,x,x+.07,.02,h-.02,-D,-D+.035,OAK,{seed:0,ao:.8})}
+  if(win){const y0=.85,y1=h-.45;box(b,'solid',null,-X,X,0,y0,-D-.2,-D,wall,{ao:.8});box(b,'solid',null,-X,X,y1,h,-D-.2,-D,wall,{ao:.75});const n=win===2?5:4;for(let i=0;i<=n;i++){const x=-X+2*X*i/n;box(b,'solid',null,x-.05,x+.05,y0,y1,-D-.14,-D-.02,INK)}box(b,'gloss',null,-X,X,y0-.03,y0+.04,-D-.16,-D+.18,CREAM);if(slats)for(let x=-X+.06;x<X;x+=.135)box(b,'solid',null,x,x+.07,.02,y0-.04,-D,-D+.035,OAK,{ao:.8})}
+  else{box(b,'solid',null,-X,X,0,h,-D-.2,-D,wall,{ao:.82});if(slats)for(let x=slats[0];x<slats[1];x+=.135)box(b,'solid',null,x,x+.07,.02,h-.02,-D,-D+.035,OAK,{ao:.8})}
   // the lift: a lit opening in the left wall behind two doors
   if(door){const[,z]=DOOR,x=-X+.012;local(b,'emit',null,[[x,.02,z+.5],[x,.02,z-.5],[x,2.1,z-.5],[x,2.1,z+.5]],'#ffe9c8',{w:.42});for(const[y0,y1,z0,z1]of[[.02,2.2,-.6,-.5],[.02,2.2,.5,.6],[2.1,2.2,-.6,.6]])box(b,'solid',null,x-.01,x+.05,y0,y1,z+z0,z+z1,INK);for(const[n,z0,z1]of[['a',-.5,0],['b',0,.5]])box(b,'gloss_door'+n,null,x+.004,x+.03,.02,2.1,z+z0,z+z1,'#6d7178')}
   P.way=[DOOR];fill(P,b);return P}
@@ -35,8 +37,8 @@ const plant=(b,M,x,z,s=1)=>{part(b,M,[x,0,z],1,()=>{lathe(b,'solid',mul(M,x,0,z)
 const pend=(P,M,x,y,z,c=WARM,I=1.1,col=INK,r=9)=>{const b=P.b;part(b,M,[x,P.h-.02,z],2,()=>{rod(b,'solid',M,[x,P.h-.02,z],[x,y+.2,z],.012,'#17191e');lathe(b,'solid',mul(M,x,y,z),[[.27,0],[.22,.14],[.05,.24]],col,{},24);lathe(b,'emit',mul(M,x,y,z),[[.25,.012],[.20,.13]],'#ffdca8',{w:.35},24);ball(b,'emit',M,[x,y+.03,z],.12,'#ffe6bd',{w:1.4},[1,.5,1],10)});lamp(P,M,[x,y-.1,z],c,I,r)};
 const paper=(b,M,x,y,z,ry=0)=>part(b,M,[x,y,z],1,()=>box(b,'solid',mul(M,x,y,z,ry),-.11,.11,0,.006,-.15,.15,'#fff'));
 const mug=(b,M,x,y,z,c=CREAM)=>part(b,M,[x,y,z],1,()=>lathe(b,'solid',mul(M,x,y,z),[[0,0],[.04,0],[.045,.1],[.038,.1],[.034,.015],[0,.015]],c,{},14));
-const rug=(b,M,x,z,w,d,c)=>{for(const[k,q,y]of[[1,c,.026],[.92,'#cfc6b6',.028],[.88,c,.030]])lathe(b,'solid',mul(M,x,y,z).multiply(new Matrix4().makeScale(w*k,1,d*k)),[[0,0],[1,0]],q,{seed:1,ao:.9},44)};
-const books=(b,M,x,y,z,n)=>{let a=x;for(let i=0;i<n;i++){const w=.035+.02*((i*5)%3),h=.20+.05*((i*7)%4)/3;part(b,M,[a,y,z],1,()=>box(b,'solid',M,a,a+w,y,y+h,z-.09,z+.07,['#b8ab95','#6f6a62','#8d5f45','#d9d1c2','#4a505b'][(i*3)%5],{seed:0}));a+=w+.004}};
+const rug=(b,M,x,z,w,d,c)=>{for(const[k,q,y]of[[1,c,.026],[.92,'#cfc6b6',.028],[.88,c,.030]])lathe(b,'solid',mul(M,x,y,z).multiply(new Matrix4().makeScale(w*k,1,d*k)),[[0,0],[1,0]],q,{ao:.9},44)};
+const books=(b,M,x,y,z,n)=>{let a=x;for(let i=0;i<n;i++){const w=.035+.02*((i*5)%3),h=.20+.05*((i*7)%4)/3;part(b,M,[a,y,z],1,()=>box(b,'solid',M,a,a+w,y,y+h,z-.09,z+.07,['#b8ab95','#6f6a62','#8d5f45','#d9d1c2','#4a505b'][(i*3)%5]));a+=w+.004}};
 const shelf=(b,M,x,y,z,w)=>box(b,'solid',M,x-w/2,x+w/2,y-.035,y,z-.12,z+.10,WALNUT);
 
 // 7. users around a table. What they say turns into notes on the board
@@ -97,10 +99,37 @@ export const watch=()=>room(3.15,{wall:'#40444b',floor:'#3b3a3b',win:0,top:'#757
 
 // 1. the ground floor: a talk over coffee, with the street outside
 export const next=()=>room(3.35,{wall:'#a89c8c',floor:'#94704e',win:2,slats:1},(P,b)=>{const M=IN;rug(b,M,.2,-2.2,2.5,1.35,'#6e6a66');
-  const sofa=(x,z,ry,c,w=1.7)=>part(b,M,[x,0,z],1,()=>{const C=mul(M,x,0,z,ry);box(b,'solid',C,-w/2,w/2,.12,.46,-.4,.4,c);box(b,'solid',C,-w/2,w/2,.4,.95,-.5,-.3,c);for(const s of[-1,1]){box(b,'solid',C,s*(w/2)-.09,s*(w/2)+.09,.12,.64,-.48,.4,c);box(b,'solid',C,s*w*.24-w*.23,s*w*.24+w*.23,.44,.53,-.28,.40,c,{seed:0})}soft(b,C,0,0,1.15,.75,.6,.036)});
+  const sofa=(x,z,ry,c,w=1.7)=>part(b,M,[x,0,z],1,()=>{const C=mul(M,x,0,z,ry);box(b,'solid',C,-w/2,w/2,.12,.46,-.4,.4,c);box(b,'solid',C,-w/2,w/2,.4,.95,-.5,-.3,c);for(const s of[-1,1]){box(b,'solid',C,s*(w/2)-.09,s*(w/2)+.09,.12,.64,-.48,.4,c);box(b,'solid',C,s*w*.24-w*.23,s*w*.24+w*.23,.44,.53,-.28,.40,c)}soft(b,C,0,0,1.15,.75,.6,.036)});
   sofa(-1.35,-2.9,.75,'#5a5e66');sofa(1.75,-2.9,-.75,'#8b8172');part(b,M,[.2,0,-2.1],1,()=>{const C=mul(M,.2,0,-2.1);lathe(b,'solid',C,[[0,.38],[.55,.38],[.56,.42],[0,.42]],OAK,{},32);rod(b,'gloss',C,[0,0,0],[0,.38,0],.05,INK);soft(b,M,.2,-2.1,.62,.55,.55,.036)});mug(b,M,.05,.42,-2.0);mug(b,M,.4,.42,-2.2,SLATE);P.steam=[[.05,.54,-1.25],[.4,.54,-1.45]];
   cast(P,M,-1.2,-2.75,.75,{...ME,sit:1});P.way=[DOOR,[-3.1,-2.3],[-1.9,-1.1],[-.95,-1.25],[-1.2,-2.0]];cast(P,M,1.6,-2.75,-.75,{sit:1,skin:1,hair:'short',hairC:4,top:'#39465a',scarf:'#c9c6bd',leg:'#1f2733',k:.66,cup:1});
   plant(b,M,-3.2,-5.2,1.35);plant(b,M,3.2,-5.2,1.15);pend(P,M,.2,2.43,-2.4,WARM,1.5);lamp(P,M,[-2.8,3,-3.6],WARM,.7,6,0,0);lamp(P,M,[0,2.6,-.6],WHITE,.5,4.5,0,0)});
 
-// the roof
-export function roof(){const P={b:new Bag(),lamps:[],glows:[],folk:[],win:1,h:.8},b=P.b;box(b,'solid',null,-REACH,REACH,0,.42,-10,0,'#12141a',{seed:5});box(b,'solid',null,-REACH,REACH,.42,.8,-.18,0,'#12141a',{seed:5});box(b,'solid',null,1.5,4.2,.42,2.6,-7,-4,'#cfd4d9',{seed:0});for(let i=0;i<3;i++)box(b,'gloss',null,-3.6+i*1.3,-2.6+i*1.3,.42,1.1,-5,-4,'#aab0b6',{seed:0});rod(b,'gloss',null,[3,2.6,-5],[3,6.5,-5],.05,'#c9ccd0');return P}
+// what stands outside is lit by the evening, not by a lamp
+const outside=b=>{for(const k of['solid','gloss']){const t=b.b[k];if(t)for(let v=0;v<t.n;v++)t.a[v*4+1]||=6}};
+// leaves that grow out of a planter
+const HERB=['#5f7d45','#7f9a52','#486a3c','#94a75e'],dice=r=>()=>(r=(r*16807)%2147483647,(r%1000)/1000),grower=(b,R)=>(x,z,w,d,y,n,s=1)=>{for(let i=0;i<n*2;i++){const a=R()*6.28,q=Math.sqrt(R()),X=x+Math.cos(a)*q*w,Z=z+Math.sin(a)*q*d,h=(.34+.40*R())*s,e=a+(R()-.5),l=(.10+.30*R())*s,r=(.030+.022*R())*s,dx=Math.cos(e),dz=Math.sin(e),ux=-dz*r,uz=dx*r;b.pin(X,y,Z,3,R());
+    // a leaf bends outwards: two flat parts, widest where it bends
+    const m=[X+dx*l*.35,y+h*.72,Z+dz*l*.35],t=[X+dx*l,y+h*(.80+.25*R()),Z+dz*l];local(b,'solid',null,[[X-ux*.3,y,Z-uz*.3],[X+ux*.3,y,Z+uz*.3],[m[0]+ux,m[1],m[2]+uz],[m[0]-ux,m[1],m[2]-uz]],HERB[i%4],{ao:.72});local(b,'solid',null,[[m[0]-ux,m[1],m[2]-uz],[m[0]+ux,m[1],m[2]+uz],t,t],HERB[(i+1)%4]);b.pin()}}
+// the roof: a deck with plants, a few chairs and a string of lamps, and what every roof in Jakarta has, a water tank and air conditioners
+export function roof(){const P={b:new Bag(),lamps:[],glows:[],folk:[],win:1,h:.8},b=P.b,Y=.44,R=dice(77);
+  box(b,'solid',null,-REACH,REACH,0,.42,-10,0,'#fff',{seed:4});for(const[a,c,d,e]of[[-REACH,REACH,-.18,0],[-REACH,REACH,-10,-9.82],[REACH-.18,REACH,-10,0],[-REACH,-REACH+.18,-10,0]])box(b,'solid',null,a,c,.42,.86,d,e,'#fff',{seed:4});box(b,'solid',null,-REACH-.05,REACH+.05,.86,.92,-.22,.05,'#fff',{seed:4});
+  for(let i=0;i<30;i++)box(b,'solid',null,-4.5+i*.3,-4.21+i*.3,.42,Y,-9.8,-.18,['#b98a5e','#a87a50','#c2956a'][i%3],{ao:.9});
+  const bush=grower(b,R),pot=(x,z,s,c)=>{lathe(b,'solid',at(x,Y,z),[[0,0],[.17*s,0],[.25*s,.42*s],[.20*s,.42*s],[.18*s,.36*s],[0,.36*s]],c,{},18);bush(x,z,.17*s,.17*s,Y+.34*s,16,s)};
+  for(const[a,c]of[[-2.45,-.35],[.25,1.5]]){box(b,'solid',null,a,c,Y,.90,-.72,-.26,'#8a5d43');bush((a+c)/2,-.49,(c-a)/2-.08,.14,.86,Math.round((c-a)*17),.9)}
+  // the lift comes up here, with the water tank on its roof
+  box(b,'solid',null,1.75,4.25,.42,2.95,-7.4,-4.6,'#fff',{seed:4});box(b,'solid',null,1.62,4.38,2.95,3.07,-7.53,-4.47,'#fff',{seed:4});box(b,'solid',null,2.45,3.35,Y,2.42,-4.6,-4.57,'#5c4338');box(b,'emit',null,2.78,3.02,2.56,2.62,-4.6,-4.5,'#ffdca8',{w:1.2});P.glows.push({p:[2.9,2.5,-4.4],c:WARM,s:2.2,a:.55});
+  for(const x of[2.5,3.5])for(const z of[-6.4,-5.6])rod(b,'solid',null,[x,3.07,z],[x,3.6,z],.05,'#6b5a52');lathe(b,'gloss',at(3,3.6,-6),[[0,0],[.78,0],[.80,.08],[.76,.14],[.80,.44],[.76,.50],[.80,.80],[.76,.86],[.80,1.16],[.70,1.36],[.26,1.52],[.26,1.62],[0,1.62]],'#e2693a',{},28);
+  for(const x of[-2.0,-.75]){box(b,'solid',null,x-.5,x+.5,.56,1.46,-7.6,-7.1,'#efe7da');rod(b,'solid',null,[x,1.02,-7.1],[x,1.02,-7.07],.34,'#8f8a86',{},.34,22);for(const s of[-1,1])box(b,'solid',null,x+s*.4-.05,x+s*.4+.05,Y,.56,-7.6,-7.1,'#6b5a52')}
+  // a table in the shade
+  const M=at(-.55,Y,-2.9);table(b,M,0,0,1.0,1.0,'#c19a6b',.70);rod(b,'solid',M,[0,.7,0],[0,2.35,0],.03,'#6b4a3a');for(let i=0;i<12;i++){const a=i*.5236,c=a+.5236,q=t=>[Math.cos(t)*1.35,1.98,Math.sin(t)*1.35],e=t=>[Math.cos(t)*1.37,1.83,Math.sin(t)*1.37];local(b,'solid',M,[q(a),q(c),[0,2.42,0],[0,2.42,0]],i%2?'#f6ead8':'#d9704a');local(b,'solid',M,[e(a),e(c),q(c),q(a)],i%2?'#efe0cb':'#c9623f')}
+  for(const[x,z,r]of[[-.95,.15,1.4],[.95,.1,-1.5]]){const C=at(-.55+x,Y,-2.9+z,r);box(b,'solid',C,-.24,.24,.38,.44,-.22,.26,'#c19a6b');box(b,'solid',C,-.24,.24,.62,.95,-.27,-.22,'#c19a6b');for(const s of[-1,1])for(const e of[-1,1])rod(b,'solid',C,[s*.2,0,e*.21],[s*.2,e<0?.95:.4,e*.21],.022,'#6b4a3a')}
+  pot(1.45,-1.7,1.25,'#d9704a');pot(2.05,-2.4,.95,'#efe0cb');pot(-2.35,-3.6,1.35,'#efe0cb');pot(4.0,-1.6,1.4,'#d9704a');pot(4.0,-3.4,1.1,'#efe0cb');
+  // the lamps on a string
+  const Q=[[-2.55,-.5],[1.0,-.5],[4.4,-.5],[4.4,-4.2],[-.8,-5.6],[-2.55,-3.2]];for(const[x,z]of Q)rod(b,'solid',null,[x,Y,z],[x,2.95,z],.03,'#5c4338');for(const[i,k]of[[0,1],[1,2],[2,3],[1,4],[4,5],[5,0]]){const[A,B]=[Q[i],Q[k]],L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.round(L/.62),p=u=>[A[0]+(B[0]-A[0])*u,2.93-.42*4*u*(1-u),A[1]+(B[1]-A[1])*u];for(let j=0;j<n;j++){rod(b,'solid',null,p(j/n),p((j+1)/n),.010,'#5c4338',{},.010,5);if(j){const q=p(j/n);ball(b,'emit',null,[q[0],q[1]-.07,q[2]],.045,'#ffe1a6',{seed:5},[1,1.2,1],8);P.glows.push({p:[q[0],q[1]-.07,q[2]],c:[1,.80,.46],s:.75,a:.62})}}}
+  rod(b,'solid',null,[1.95,3.07,-7.1],[1.95,7.2,-7.1],.035,'#8f8a86',{},.02);P.glows.push({p:[1.95,7.25,-7.1],c:[1,.12,.07],s:3,a:.8,blink:1});outside(b);return P}
+// what hangs from the ledge at the edge of each room
+export function vine(){const b=new Bag(),G=['#5f7d45','#7f9a52','#486a3c','#94a75e','#3f5c3a'];const R=dice(41);
+  for(let s=0;s<9;s++){const x=.03+s*.075+R()*.03,z=.02+R()*.10,L=(.95-s*.085)*(.55+.6*R()),n=Math.max(3,Math.round(L/.05));b.pin(x,.04,z,3,R());for(let i=0;i<n;i++){const y=.05-L*i/n,a=i*2.4+s,r=.045+.035*R(),X=x+Math.cos(a)*.035,Z=z+Math.sin(a)*.03,dx=Math.cos(a)*r,dz=Math.abs(Math.sin(a))*r*.6;const c=G[(i*3+s)%5];
+    local(b,'solid',null,[[X,y+r*.5,Z],[X+dx*.5-dz*.7,y-r*.1,Z+dz+.01],[X+dx*1.1,y-r*.9,Z+dz*1.4],[X+dx*.5+dz*.7,y-r*.1,Z+dz*.6]],c,{seed:6,ao:.72+.34*R()})}b.pin()}return{b,lamps:[],glows:[],folk:[]}}
+// a planter on top of the wall
+export function planter(){const b=new Bag();box(b,'solid',null,-.52,.52,0,.34,-.2,.2,'#8a5d43');grower(b,dice(23))(0,0,.44,.13,.32,20,.95);outside(b);return{b,lamps:[],glows:[],folk:[]}}

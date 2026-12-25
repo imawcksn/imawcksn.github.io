@@ -10,7 +10,7 @@ export function building(){
   function measure(w,h,c,side){W=w;H=h;C=c;wide=side;m=wide?Math.min(C*.183,W*.122):Math.min(W/4.7,C*.27);f=wide?5.2*m/C:Math.max(.60,5.2*m/C);cx=wide?.6825:.5;hy=wide?.5:Math.min(.5,(122+1.65*m)/C);box.style.setProperty('--m',m.toFixed(2)+'px');
     for(const q of F){q.top=down(q.el);const t=q.el.offsetHeight;q.low=q.top+t;q.line=wide?q.low-.40*m-Math.max(0,t-(q.h+.42)*m)/2:q.top+Math.min(q.h,HALL)*m}
     base=F.at(-1).low;const top=down(box);
-    return{s0:top-H,s1:base-.64*H,top,v:-1/m,cover:(1-cx)*W/m<REACH&&(wide||cx*W/m<REACH),stand:{y:F.map(q=>Y(q.line)),top:F.map(q=>Y(q.top)),low:F.map(q=>Y(q.low))}}}
+    return{s0:top-H,s1:base-.64*H,top,v:-1/m,cover:(1-cx)*W/m<REACH&&(wide||cx*W/m<REACH),stand:{wide,left:cx*W/m+.6,right:(1-cx)*W/m,open:(cx*W-box.offsetWidth)/m,tower:Y(top),y:F.map(q=>Y(q.line)),top:F.map(q=>Y(q.top)),low:F.map(q=>Y(q.low))}}}
   const cam=s=>({x:HX+(wide?0:.12),y:GROUND+(base-(s+C*hy))/m,d:-(HZ+f*C/m),yaw:0,pitch:0,cx,hy,f});
   // each floor: 0 not reached, 1 its lights may come on, 2 already passed, so they are simply on
   function reached(s){for(const q of F){if(q.low-s<.05*H)q.on=2;else if(!q.on&&q.line-q.h*m*.5-s<.86*H)q.on=1}return F.map(q=>q.on)}
@@ -21,4 +21,6 @@ export function building(){
   const eye=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){e.target.classList.add('met');eye.unobserve(e.target)}},{rootMargin:'0px 0px -12% 0px'});for(const q of F)eye.observe(q.el);
   // a floor is met with its room in the middle of the screen; on a phone the room starts under the two bars
   const target=el=>{const q=F.find(q=>q.el===el);return q&&(wide?q.line-q.h*m*.5-H*.5:q.top-122)};
-  return{measure,cam,reached,buttons,target}}
+  // the words stand on the wall in the picture; once the camera turns away from it they take a wall of their own along
+  let away=false;const leave=on=>{if(on===away)return false;box.classList.toggle('away',away=on);return true};
+  return{measure,cam,reached,buttons,target,leave}}

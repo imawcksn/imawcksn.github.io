@@ -2,7 +2,7 @@ import {CanvasTexture,NoColorSpace,LinearMipmapLinearFilter} from 'three';
 // Every painted word and livery in the scene, on one sheet.
 const S=2048,AT={};
 const put=(n,x,y,w,h)=>AT[n]=[x,y,w,h];
-put('tankR',0,0,1400,470);put('tankL',0,480,1400,470);put('station',1410,0,630,84);put('wisma',1410,94,630,84);put('mark',1410,188,150,150);put('chev',1570,188,470,60);put('plate',1570,258,200,60);put('hazard',1780,258,120,120);put('screenA',1410,390,630,330);put('totem',1410,730,200,220);put('busSide',1620,730,420,90);put('dest',1620,830,420,60);
+put('tankR',0,0,1400,470);put('tankL',0,480,1400,470);put('station',1410,0,630,84);put('wisma',1410,94,630,84);put('chev',1570,188,470,60);put('plate',1570,258,200,60);put('hazard',1780,258,120,120);put('screenA',1410,390,630,330);put('totem',1410,730,200,220);put('busSide',1620,730,420,90);put('dest',1620,830,420,60);
 put('rasuna',0,960,2048,190);put('karoseri',0,1160,1000,170);put('cargo',1010,1160,1030,170);put('dili',0,1340,620,200);put('waru',630,1340,700,200);put('spbu',1340,1340,700,200);put('kedai',0,1550,900,170);put('menu',0,1730,420,310);put('box',430,1730,470,310);put('lane',910,1550,560,120);put('qr',910,1680,360,360);put('cont',1290,1680,400,120);put('pt',1290,1810,750,110);put('ferry',1290,1930,750,110);put('gate',1480,1550,560,120);
 export const uv=(n,flip)=>{const[x,y,w,h]=AT[n],a=(x+2)/S,b=(x+w-2)/S,t=1-(y+2)/S,l=1-(y+h-2)/S;return flip?[[b,l],[a,l],[a,t],[b,t]]:[[a,l],[b,l],[b,t],[a,t]]};
 export const sub=(n,u,v)=>{const[x,y,w,h]=AT[n];return[(x+3+(w-6)*u)/S,1-(y+3+(h-6)*(1-v))/S]};
@@ -12,13 +12,14 @@ export function signs(){
   const at=(n,f)=>{const[x,y,w,h]=AT[n];g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);f(w,h);g.restore()};
   const text=(t,x,y,max,col,al='center')=>{g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';g.fillText(t,x,y,max)};
   const mark=(x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);const p=(col,q)=>{g.fillStyle=col;g.beginPath();q.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.fill()};p(RED,[[22,0],[92,0],[70,34],[0,34]]);p(BLUE,[[0,40],[30,40],[30,92],[8,100]]);p(LIME,[[37,40],[66,40],[37,86]]);g.restore()};
-  // the tanker, u runs rear to front on the right side and front to rear on the left
+  // the tanker, u runs rear to front on the right side and front to rear on the left. Paint only: no name and no logo on it
   const tank=(w,h,right)=>{const X=u=>(right?u:1-u)*w,Y=v=>(1-v)*h;g.fillStyle=RED;g.fillRect(0,0,w,h);g.fillStyle='#b3141f';g.fillRect(0,Y(.17),w,h);
     g.fillStyle='#f6f7f7';g.beginPath();g.moveTo(X(-.01),Y(.20));g.lineTo(X(-.01),Y(.74));g.bezierCurveTo(X(.25),Y(.735),X(.52),Y(.72),X(.70),Y(.66));g.bezierCurveTo(X(.86),Y(.60),X(.90),Y(.42),X(.955),Y(.20));g.closePath();g.fill();
     g.strokeStyle='#f2b61c';g.lineWidth=9;g.beginPath();g.moveTo(X(0),Y(.215));g.lineTo(X(.94),Y(.215));g.stroke();
-    const mx=right?w*.17:w*.24;mark(mx,h*.38,1.12);F(800,96,'expanded');text('PERTAMINA',mx+130,h*.455,560,INK,'left');F(600,36,'expanded');text('PATRA NIAGA',mx+134,h*.545,300,BLUE,'left')};
+    // a second sweep inside the white, and the seams of the plates
+    g.strokeStyle=RED;g.lineWidth=20;g.beginPath();g.moveTo(X(-.01),Y(.655));g.bezierCurveTo(X(.25),Y(.65),X(.50),Y(.635),X(.665),Y(.58));g.bezierCurveTo(X(.80),Y(.53),X(.85),Y(.40),X(.895),Y(.225));g.stroke();
+    g.fillStyle='#12202f1c';for(const u of[.2,.4,.6,.8])g.fillRect(X(u)-1.5,0,3,h)};
   at('tankR',(w,h)=>tank(w,h,true));at('tankL',(w,h)=>tank(w,h,false));
-  at('mark',(w,h)=>{g.fillStyle='#f6f7f7';g.fillRect(0,0,w,h);mark(26,26,1)});
   at('station',(w,h)=>{g.fillStyle='#c9262c';g.fillRect(0,0,w,h);F(700,54);text('Rasuna Said',w/2,h/2+2,w-40,'#fff')});
   at('wisma',(w,h)=>{g.fillStyle='#1b2733';g.fillRect(0,0,w,h);F(700,50,'expanded');text('WISMA TUGU II',w/2,h/2+2,w-40,'#fff')});
   at('chev',(w,h)=>{for(let x=-h;x<w+h;x+=48){g.fillStyle=(x/48&1)?RED:'#f4f4f2';g.beginPath();g.moveTo(x,0);g.lineTo(x+48,0);g.lineTo(x+48-h*.8,h);g.lineTo(x-h*.8,h);g.fill()}});

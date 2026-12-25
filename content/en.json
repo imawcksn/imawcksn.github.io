@@ -184,45 +184,7 @@
   "meta": "Software engineer, full time through PT Mitra Transformasi Digital. Since April 2026.",
   "lead": "I build the software behind fuel and LPG deliveries: the mobile app that drivers and stations use, the website the offices work in, and the services under both. I gather requirements from the people who use it, recommend the solution to stakeholders, then ship it and keep improving it.",
   "stack": "TypeScript, Vue, Next.js, Capacitor, C#, .NET, MongoDB, SQL Server",
-  "systemsTitle": "Key systems I built",
-  "systems": [
-   [
-    "Tanker acceptance",
-    "Every inspection a new tanker goes through, from the first request to the signed report."
-   ],
-   [
-    "Deliveries that change vehicle",
-    "Truck to ship to truck, with each handover on record even where there’s no signal."
-   ],
-   [
-    "Receiving at the station",
-    "The truck on a live map, the unloading checks and any shortage claim, in one place."
-   ],
-   [
-    "Attendance and vehicle checks",
-    "Shifts for the drivers, and a check of the vehicle before it leaves."
-   ]
-  ],
-  "more": "See how they work",
-  "careTitle": "How I keep them improving",
-  "care": [
-   [
-    "Rules inside the code",
-    "I write custom lint rules and set architecture boundaries, so a mistake we already know gets caught early."
-   ],
-   [
-    "Decisions written down",
-    "I keep a short record of each important choice and the reason for it."
-   ],
-   [
-    "A test for the bug",
-    "I reproduce a bug in a test, then fix it, so it can’t come back unnoticed."
-   ],
-   [
-    "Back to the users",
-    "I show users the new version and use what I learn to pick the next improvement."
-   ]
-  ]
+  "more": "See how they work"
  },
  "learnTitle": "People I learn from",
  "people": [
@@ -247,7 +209,6 @@
   "back": "Back to the full tour",
   "print": "Print",
   "work": "Work",
-  "systems": "Key systems I built",
   "tools": "Tools",
   "school": "School and English",
   "roles": [
