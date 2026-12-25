@@ -2,6 +2,6 @@ node_modules/
 .impeccable/
 PRODUCT.md
 DESIGN.md
-js/lab.js
+js/lab/
 tools/__pycache__/
 *.webp.json

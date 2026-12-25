@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('js',{recursive:true,force:true})\" && esbuild src/main.js --bundle --minify --format=esm --splitting --outdir=js --target=es2020",
+    "build": "node -e \"require('fs').rmSync('js',{recursive:true,force:true})\" && esbuild src/main.js src/yard.js --bundle --minify --format=esm --splitting --outdir=js --target=es2020",
     "dev": "node tools/dev.mjs 4180",
     "check": "node tools/check.mjs",
-    "poster": "esbuild src/alley.js --bundle --format=esm --outfile=js/lab.js --target=es2020 && node tools/poster.mjs"
+    "poster": "node tools/poster.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

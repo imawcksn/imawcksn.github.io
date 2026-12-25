@@ -1,8 +1,8 @@
 # imawcksn.github.io
 
-Portfolio of Imam Wicaksono Suherman. One page: a walk down an alley at sunset that ends at night, with four working demos on the way.
+Portfolio of Imam Wicaksono Suherman. One page: a drive that starts on Jalan Rasuna Said in Jakarta at sunset, passes through the places he has worked on, and is back there by morning. Six small demos work along the way.
 
-The street is modelled on Tyska Skolgränd in Stockholm and drawn live with three.js. Every texture is procedural. The text is plain HTML, so the page reads fine without WebGL or JavaScript. A device that cannot animate the street smoothly gets still pictures of it.
+The places are drawn live with three.js from shapes in this repository; there are no photographs and no downloaded models. The text is plain HTML, so the page reads fine without WebGL or JavaScript. A device that cannot animate the drive smoothly, or a visitor who asked for less motion, gets still pictures of it.
 
 ## Work on it
 
@@ -10,15 +10,18 @@ The street is modelled on Tyska Skolgränd in Stockholm and drawn live with thre
 npm install
 npm run build     # bundles src/ into js/
 npm run dev       # http://127.0.0.1:4180
-npm run check     # layout, keyboard, demos, private data (needs Chrome)
-npm run poster    # redraws the poster and share image
+npm run check     # layout, keyboard, demos, reduced motion, private data (needs Chrome)
+npm run poster    # redraws the posters and the share image (needs Python with Pillow)
 ```
 
 - `index.html`, `css/site.css`: content and styling
-- `src/alley.js`, `kit.js`, `people.js`, `shaders.js`: the street
-- `src/main.js`: the walk; `src/demos.js`: the four demos
-- `tools/textures.py`, `tools/walls.py`: texture generators (numpy, Pillow)
+- `src/places.js`: the places; `rides.js`, `people.js`, `signs.js`: what stands and moves in them
+- `src/world.js`, `glsl.js`, `light.js`: rendering, shaders and the time of day; `yard.js` builds shapes off the main thread
+- `src/main.js`: scrolling and the camera; `src/demos.js`: the six demos
+- `tools/`: checks and measurements, each explained in its first line
 
 GitHub Pages serves the repository root from `main`.
 
-Fonts: Federo and Gantari, SIL Open Font License (`assets/fonts`). Map outlines: Natural Earth, public domain.
+Font: Mona Sans, SIL Open Font License (`assets/fonts`). Map outlines: Natural Earth, public domain.
+
+This is a personal site. Company names and liveries belong to their owners.

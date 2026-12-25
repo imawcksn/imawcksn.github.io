@@ -2,97 +2,110 @@ import demos from './demos.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k)},mix=(a,b,k)=>a+(b-a)*k;
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
-for(const o of $$('.opening')){for(const s of['l','r']){const i=document.createElement('i');i.className='shut '+s;o.append(i)}}
+const city=$('#city'),sky=$('#sky'),h1=$('h1'),nav=$('.nav'),write=$('.write'),stops=$$('.stop').map(el=>({el,sheet:el.querySelector('.sheet'),left:el.classList.contains('left'),cam:el.dataset.cam}));
+let W=0,H=0,rest=false,keys=[],world=null;const quiet=()=>calm.matches||rest;
+const scene={check:[0,0,0,0],pick:-1};addEventListener('scene',e=>{const d=e.detail;if(d.type==='check')scene.check[d.i]=d.on?1:0;if(d.type==='tower')scene.pick=d.i;if(world&&quiet()){shown=null;still()}});
 demos();
 
-const city=$('#city'),sky=$('#sky'),h1=$('h1'),hello=$('.hello'),stops=$$('.stop').map(el=>({el,wall:el.querySelector('.wall'),stage:el.querySelector('.stage'),left:el.dataset.side==='left'})),contact=$('#contact');
-let W=0,H=0,walk=false,rest=false,keys=[],alley=null;const quiet=()=>calm.matches||rest;
+/* The drive. Each stop has a view on arrival and one on leaving; the road between them is filled in.
+   d metres driven, x y yaw the camera, cx hy where the road vanishes on screen, f zoom, t 0 sunset 1 night 2 morning, gap metres to the vehicle ahead, r how far ahead things stand. */
+const L=.715,R=.285;
+const WIDE={hero:{d:-4,x:-4.9,y:1.75,yaw:0,pitch:0,cx:.50,hy:.80,f:.98,t:.02,gap:14.5,r:150},hero2:{d:4,x:-4.6,cx:.46,hy:.76,t:.05,gap:16},
+  ppn:[{d:44,x:-4.3,y:2.2,cx:.31,hy:.70,f:.92,t:.12,gap:17},{d:88,x:-4.2,y:2.5,cx:.29,hy:.70,t:.19,gap:18}],
+  fat:[{d:228,x:-8.2,y:2.5,yaw:-.33,cx:L,hy:.62,f:.95,t:.33,gap:23},{d:239,x:-9.2,y:2.3,yaw:-.66,cx:L,t:.37,gap:12.5}],
+  moda:[{d:326,x:-15,y:5.6,yaw:-.40,cx:R,hy:.56,f:.95,t:.56,gap:36},{d:402,x:-25,y:6.5,yaw:-.66,cx:R,hy:.54,t:.68,gap:32}],
+  spbu:[{d:496,x:3.4,y:3.0,yaw:.62,cx:L,hy:.64,f:.95,t:.87,gap:20},{d:507,x:4.2,y:2.5,yaw:.80,cx:L,hy:.64,t:.91,gap:16},{d:462,x:-15,y:8.4,yaw:-.08,cx:.5,hy:.52,f:.9,t:.80,gap:30}],
+  blueray:[{d:570,x:2.2,y:2.9,yaw:.02,cx:R,hy:.66,f:.92,t:.96,gap:20},{d:616,x:2.8,y:2.6,yaw:.26,cx:R,hy:.62,t:.99,gap:17}],
+  slash:[{d:694,x:-1.2,y:3,yaw:-.10,cx:L,hy:.72,f:.9,t:1.05,gap:15},{d:752,x:-1.8,y:7.5,yaw:-.42,cx:L,hy:.60,t:1.18,gap:17}],
+  waru:[{d:884,x:3.4,y:2.0,yaw:.50,cx:R,hy:.66,f:.95,t:1.42,gap:15,r:96},{d:899,x:2.6,y:1.9,yaw:.98,cx:R,hy:.64,t:1.52,gap:10,r:80}],
+  code:[{d:992,x:-4.4,y:2.2,yaw:0,cx:L,hy:.72,f:.95,t:1.74,gap:16,r:150},{d:1030,x:-4.2,y:3,cx:L,hy:.72,t:1.82,gap:18,r:170}],
+  skills:[{d:1046,x:-3,y:12,cx:R,hy:.62,t:1.88,gap:26,r:220},{d:1056,x:0,y:26,cx:R,hy:.52,t:1.94,gap:40,r:300}],
+  end:[{d:1064,x:2,y:44,cx:.60,hy:.44,f:.92,t:2,gap:60,r:430},{d:1072,x:3,y:52,cx:.66,hy:.46,t:2,gap:60,r:430}]};
+const TALL={hero:{d:-4,x:-3.3,y:1.75,yaw:0,pitch:0,cx:.44,hy:.62,f:.62,t:.02,gap:15,r:150},hero2:{d:6,x:-3.4,cx:.46,hy:.54,t:.05,gap:17},
+  ppn:[{d:46,x:-4.0,y:2.2,cx:.42,hy:.46,f:.56,t:.12,gap:17},{d:88,x:-4.0,y:2.5,cx:.44,hy:.46,t:.19,gap:19}],
+  fat:[{d:228,x:-7.6,y:2.6,yaw:-.33,cx:.5,hy:.42,f:.52,t:.33,gap:22},{d:239,x:-9.0,y:2.4,yaw:-.66,cx:.5,t:.37,gap:13}],
+  moda:[{d:372,x:-24,y:6.4,yaw:-.62,cx:.5,hy:.36,f:.62,t:.60,gap:32},{d:404,x:-25,y:6.5,yaw:-.66,cx:.5,t:.68,gap:32}],
+  spbu:[{d:500,x:5,y:2.8,yaw:.66,cx:.5,hy:.44,f:.56,t:.88,gap:20},{d:507,x:4.6,y:2.6,yaw:.80,cx:.5,hy:.44,t:.91,gap:16},{d:462,x:-15,y:8.6,yaw:-.1,cx:.5,hy:.40,t:.80,gap:30}],
+  blueray:[{d:566,x:1.6,y:2.9,yaw:.06,cx:.5,hy:.46,f:.56,t:.96,gap:18},{d:612,x:2.8,y:2.6,yaw:.22,cx:.5,hy:.44,t:.99,gap:17}],
+  slash:[{d:694,x:-1.4,y:3,yaw:.10,cx:.5,hy:.52,f:.60,t:1.05,gap:15},{d:752,x:-1.6,y:6,yaw:-.30,cx:.5,hy:.50,t:1.18,gap:17}],
+  waru:[{d:888,x:4.2,y:2.0,yaw:.64,cx:.5,hy:.46,f:.56,t:1.42,gap:15,r:96},{d:899,x:3.6,y:1.9,yaw:.98,cx:.5,hy:.46,t:1.52,gap:10,r:80}],
+  code:[{d:992,x:-4.0,y:2.2,yaw:0,cx:.44,hy:.46,f:.56,t:1.74,gap:16,r:150},{d:1030,x:-4,y:3,cx:.46,hy:.46,t:1.82,gap:18,r:170}],
+  skills:[{d:1046,x:-1,y:14,cx:.46,hy:.42,t:1.90,gap:26,r:220},{d:1056,x:1,y:26,cx:.5,hy:.38,t:1.94,gap:40,r:300}],
+  end:[{d:1062,x:3,y:40,cx:.5,hy:.42,f:.5,t:2,gap:60,r:430},{d:1068,x:3,y:46,cx:.5,hy:.42,t:2,gap:60,r:430}]};
 
-/* Where the walker stands at each point of the page. d: metres down the alley, t: 0 sunset to 1 night. */
-const WIDE={hero:{d:0,x:0,y:1.7,yaw:0,pitch:0,hy:.846,cx:.5,t:0},hero2:{d:2.6,x:.5,t:.02},
-  about:[{d:5.1,x:2.7,yaw:-.36,cx:.60,hy:.79,t:.06},{d:5.9,x:2.9,yaw:-.40,t:.10}],
-  walls:[[{d:12.2,x:0,yaw:0,cx:.19,hy:.80,t:.17},{d:13.2,t:.20}],[{d:16.6,cx:.81,t:.29},{d:17.6,t:.33}],[{d:20.6,cx:.19,t:.41},{d:21.4,t:.45}],[{d:24.4,cx:.81,t:.54},{d:25.2,t:.58}],[{d:27.8,cx:.24,t:.67},{d:28.6,t:.71}],[{d:30.8,cx:.81,t:.80},{d:31.4,t:.85}]],
-  end:{d:25,x:0,y:15.2,cx:.62,hy:.77,t:1}};
-const TALL={hero:{d:0,x:.4,y:1.7,yaw:0,pitch:0,hy:.86,cx:.42,t:0,f:.46},hero2:{d:2.4,x:1.4,cx:.45,hy:.80,f:.5,t:.02},
-  about:[{d:4.6,x:3.6,yaw:-.18,cx:.36,hy:.40,t:.05,f:.52},{d:6,x:3.2,yaw:-.1,cx:.4,hy:.5,t:.10}],
-  walls:[[{d:12.6,x:0,yaw:0,cx:.40,hy:.40,f:.56,t:.17},{d:14,cx:.5,hy:.5,t:.22}],[{d:16.8,cx:.60,hy:.40,t:.29},{d:17.8,hy:.5,t:.34}],[{d:20.6,cx:.40,hy:.40,t:.41},{d:21.6,hy:.5,t:.46}],[{d:24.4,cx:.60,hy:.40,t:.54},{d:25.4,hy:.5,t:.60}],[{d:27.8,cx:.45,hy:.40,t:.68},{d:28.6,hy:.5,t:.72}],[{d:30.6,cx:.55,hy:.42,t:.80},{d:31.4,hy:.6,t:.87}]],
-  end:{d:25,x:0,y:15.2,cx:.42,hy:.80,f:.56,t:1}};
-
+let marks=[],last=-2,bar={},tall=false,foot=0;const down=e=>{let y=0;while(e){y+=e.offsetTop;e=e.offsetParent}return y};
 function layout(force){
-  const w=innerWidth,h=innerHeight;if(!force&&w===W&&Math.abs(h-H)<130&&w<861)return;W=w;H=h;
-  walk=!quiet()&&!!alley&&W>=1024&&H>=600;root.classList.toggle('walk',walk);root.classList.toggle('still',quiet());
-  if(walk&&stops.some(s=>s.wall.scrollHeight>H+2)){walk=false;root.classList.remove('walk')}
-  if(!walk)for(const e of $$('.win:not(.open),.slate:not(.open)')){seen.unobserve(e);seen.observe(e)}
-  for(const s of stops){const r=s.el.offsetTop,n=s.el.offsetHeight;s.top=r;s.in=r-.55*H;s.end=walk?r+n-.78*H:r+n-.9*H;s.out=s.end+.56*H;if(!walk){s.wall.style.transform=s.wall.style.opacity='';s.wall.classList.remove('away')}else s.edge=s.wall.offsetWidth}
-  if(!walk){h1.style.cssText='';hello.style.cssText=''}
-  const S=W/H>1?WIDE:TALL,F=S===WIDE?Math.min(W*.625,H)/H:.46;let cur={...S.hero,f:S.hero.f||F};keys=[{s:0,...cur}];const put=(s,o)=>{cur={...cur,...o};keys.push({s:Math.max(s,keys.at(-1).s+1),...cur})};
-  put(.5*H,S.hero2);stops.forEach((s,i)=>{const[a,b]=i?S.walls[i-1]:S.about;put(walk?s.top:s.top-.12*H,a);put(s.end,b)});put(contact.offsetTop-(walk?.1:.2)*H,S.end);
-  if(alley){size()}
-  marks=$$('.nav a').map(a=>{const n=$(a.hash);return{y:n.getBoundingClientRect().top+scrollY-(n===contact?.55:.32)*H,a:a.parentNode}});last=-2;
+  const w=innerWidth,h=innerHeight;if(!force&&w===W&&Math.abs(h-H)<130&&w<960)return;W=w;H=h;root.classList.toggle('still',quiet());
+  const wide=W>=960&&W/H>.95,S=wide?WIDE:TALL;tall=!wide;const lay=W/H>1.3?WIDE:S,aside=lay!==S?.14:0;let cur={...lay.hero,cx:lay.hero.cx+aside};keys=[{s:0,...cur}];const put=(s,o)=>{cur={...cur,...o};keys.push({s:Math.max(s,keys.at(-1).s+1),...cur})};
+  put(.5*H,{...lay.hero2,cx:lay.hero2.cx+aside});for(const s of stops){s.top=down(s.sheet);s.bottom=s.top+s.sheet.offsetHeight;s.full=s.sheet.offsetWidth>=W-4;const[a,b,via]=S[s.cam],A=s.top-(wide?.62:.96)*H;if(via)put(mix(keys.at(-1).s,A,.55),via);put(A,a);put(Math.max(s.bottom-(wide?.62:.80)*H,s.top),b)}
+  const max=root.scrollHeight-H;foot=down(write);put(foot-H*(wide?.9:1.02),S.end[0]);put(max,S.end[1]);
+  if(world)size();
+  marks=$$('.nav ul a').map(a=>({y:target($(a.hash))-.18*H,a}));
+  const m=nav.getBoundingClientRect(),c=marks.map(k=>{const r=k.a.getBoundingClientRect();return r.left+r.width/2-m.left});const room=m.width-(W<960?$('.mailto').offsetWidth+22:0);bar={w:room,x:W>=960&&c[0]>0?c:null,max};
+  if(bar.x){nav.style.setProperty('--from',c[0]+'px');nav.style.setProperty('--len',c.at(-1)-c[0]+'px')}else{nav.style.setProperty('--from','14px');nav.style.setProperty('--len',room-28+'px')}
+  last=-2;
 }
-let q=1,marks=[],last=-2;
-const size=()=>alley.resize(W,city.clientHeight||H,Math.min(devicePixelRatio||1,W<861?1.75:1.5)*q);
+/* fewer pixels first, then no reflections, then still pictures */
+const LADDER=[[1,1],[.82,1],[.67,1],[.67,0],[.5,0]];let rung=0;
+const size=()=>{world.mirror(!!LADDER[rung][1]);world.resize(W,city.clientHeight||H,Math.min(devicePixelRatio||1,W<960?1.75:1.5)*LADDER[rung][0])};
+/* on a phone the horizon follows the gap between two sheets, so the truck is never behind one */
+function gap(s){let y=0,sum=0,c=0;const see=(a,b)=>{a=clamp(a-s,0,H);if(a>y){c+=(a-y)*(a+y)/2;sum+=a-y}y=Math.max(y,clamp(b-s,0,H))};for(const q of stops)see(q.top,q.bottom);see(foot,1e6);const k=sum/H;return((sum?c/sum/H:.4)-.4)*.85*ss(0,.5*H,s)*(stops[0].full?1:ss(.02,.25,k))}
 function at(s){let i=0;while(i<keys.length-2&&s>=keys[i+1].s)i++;const a=keys[i],b=keys[i+1],k=ss(a.s,b.s,s),o={};for(const n in a)o[n]=mix(a[n],b[n],k);return o}
+const target=n=>{const e=n.querySelector('.sheet')||(n.id==='contact'?write:n),b=down(e);if(n.id==='top')return 0;return clamp(n.id==='contact'?b-Math.max(84,(H-write.offsetHeight)*.6):b-(W>=960?Math.min(84,.1*H):.30*H),0,root.scrollHeight-H)};
 
-/* the opening frame, a step back from the corner; the poster is this same picture */
-const START=()=>({...keys[0],d:keys[0].d-.9,hy:keys[0].hy+.005});
-/* Draw every wall once, all but transparent, so the graphics card has compiled what the walk needs before it starts. */
-const tick=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-async function warm(){root.classList.add('warm');for(const w of stops){w.wall.classList.remove('away');w.wall.style.opacity=.012;w.wall.style.transform=`translateZ(-60px) rotateY(${w.left?12:-12}deg)`;await tick();w.wall.style.opacity=0;w.away=undefined}root.classList.remove('warm');await tick()}
-/* A machine without graphics acceleration shows itself in the first frames: it gets fewer pixels, then still pictures. */
 let first=[];
-function pace(ms){first.push(ms);if(first.length<10)return;const stuck=first.sort((a,b)=>a-b)[4]>55;first=[];if(!stuck){first=null;return}if(q>.5){q=.5;size();return}
-  first=null;rest=true;q=1;const here=stops.find(w=>scrollY>=w.in&&scrollY<w.out);layout(true);if(here)go(here.el,false);still();addEventListener('scroll',still,{passive:true})}
-/* one frame */
+function pace(ms){first.push(ms);if(first.length<10)return;const stuck=first.sort((a,b)=>a-b)[4]>60;first=[];if(!stuck){first=null;return}if(rung<4){rung=4;size();return}
+  first=null;rest=true;rung=1;for(const s of stops)s.sheet.style.transform='';layout(true);still();addEventListener('scroll',still,{passive:true})}
 let sy=scrollY,snap=true,prev=0,px=0,mx=0,born=0,slow=0,beat=16,count=0,shown=null,busy=false;
-function place(s,o){
-  let clip=null;
-  for(const w of stops){const a=s<w.in||s>w.out;if(a!==w.away){w.away=a;w.wall.classList.toggle('away',a);w.wall.style.opacity=a?0:''}if(a)continue;
-    const g=w.left?1:-1,i=clamp((s-w.in)/(w.top-w.in)),u=clamp((s-w.end)/(w.out-w.end));w.stage.style.setProperty('--vx',(o.cx*100).toFixed(2)+'%');w.stage.style.setProperty('--vy',(o.hy*100).toFixed(2)+'%');
-    if(i>.93&&!w.open){w.open=true;w.wall.classList.add('open')}
-    if(i<1){const e=(1-i)**1.55;w.wall.style.transform=`translateZ(${(-420*e).toFixed(1)}px) rotateY(${(g*86*e).toFixed(2)}deg)`;w.wall.style.opacity=ss(0,.12,i).toFixed(3)}
-    else if(u>0){const e=u*u*(1.6-.6*u);w.wall.style.transform=`translate3d(${(-g*112*e).toFixed(2)}%,0,${(360*e).toFixed(1)}px) rotateY(${(g*26*u).toFixed(2)}deg)`;w.wall.style.opacity=''}
-    else{if(w.wall.style.transform)w.wall.style.transform=w.wall.style.opacity='';clip=w.left?[w.edge-2,W-w.edge+2]:[0,W-w.edge+2]}}
-  const u=W/H>1?14/Math.max(1.2,14-o.d):1,f=o.f*H/14;h1.style.transform=`translate3d(0,${(-s*.30).toFixed(1)}px,0)`;h1.style.opacity=(1-ss(.38*H,.86*H,s)).toFixed(3);
-  const e=1-ss(.16*H,.55*H,s);hello.style.opacity=e.toFixed(3);hello.style.visibility=e?'':'hidden';hello.style.transformOrigin=`${o.cx*W}px ${o.hy*H}px`;hello.style.transform=`translate3d(${(-o.x*f*u).toFixed(1)}px,0,0) scale(${u.toFixed(4)})`;
-  return clip}
-function tab(s){let i=-1;marks.forEach((m,j)=>{if(s>=m.y)i=j});if(i===last)return;last=i;const l=$('.lit');l.classList.toggle('none',i<0);if(i<0)return;const r=marks[i].a,p=r.parentNode;l.style.setProperty('--l',r.offsetLeft+'px');l.style.setProperty('--r',p.offsetWidth-r.offsetLeft-r.offsetWidth+'px');$$('.nav a').forEach((a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}
+/* each sheet swings up from the road and settles flat */
+function sheets(s){for(const q of stops){const p=clamp((H-(q.top-s))/(.46*H));if(p<=0||p>=1||s>q.bottom){if(q.on){q.on=false;q.sheet.style.transform=''}continue}const e=(1-p)**2;q.on=true;q.sheet.style.transform=`translate3d(0,${(e*70).toFixed(1)}px,0) rotateX(${(-e*22).toFixed(2)}deg) rotateY(${(e*(q.full?0:q.left?9:-9)).toFixed(2)}deg) scale(${(1-e*.06).toFixed(4)})`}
+  const k=clamp(s/(.62*H));h1.style.transform=`translate3d(0,${(-s*.34).toFixed(1)}px,0)`;h1.style.opacity=(1-ss(.35,1,k)).toFixed(3)}
+function tab(s){
+  let i=-1;marks.forEach((m,j)=>{if(s>=m.y)i=j});let x;if(bar.x){const X=bar.x;if(i<0)x=X[0]*clamp(s/Math.max(1,marks[0].y));else if(i>=X.length-1)x=X.at(-1);else x=mix(X[i],X[i+1],clamp((s-marks[i].y)/(marks[i+1].y-marks[i].y)));nav.style.setProperty('--p',clamp((x-X[0])/(X.at(-1)-X[0])).toFixed(4));nav.style.setProperty('--x',Math.max(12,x-16).toFixed(1)+'px')}
+  else{const p=clamp(s/bar.max);nav.style.setProperty('--p',p.toFixed(4));nav.style.setProperty('--x',(12+p*(bar.w-51)).toFixed(1)+'px')}
+  if(i===last)return;last=i;$('[data-now]').textContent=i<0?'Stops':marks[i].a.textContent;marks.forEach((m,j)=>j===i?m.a.setAttribute('aria-current','true'):m.a.removeAttribute('aria-current'))}
+const ease=k=>1-(1-k)**4;
 function frame(now){
   if(rest)return;requestAnimationFrame(frame);if(document.hidden){prev=now;return}const raw=now-prev,dt=Math.min(raw,Math.max(50,beat*1.5))/1000||.016;prev=now;beat+=(Math.min(raw,200)-beat)*.1;
-  if(snap){sy=scrollY;snap=false}else{sy+=(scrollY-sy)*(1-Math.exp(-dt*9));if(Math.abs(scrollY-sy)<.3)sy=scrollY}
-  const o=at(sy);px+=((fine.matches?mx:0)-px)*(1-Math.exp(-dt*3.2));o.x+=px*.42;o.yaw-=px*.012;
-  if(now-born<2600&&scrollY<H*.4){const k=1-clamp((now-born)/2600);o.d-=.9*k**4;o.hy+=.005*k**4}
-  if(first&&now-born>400&&raw<1000)pace(raw);if(rest)return;
+  if(snap){sy=scrollY;snap=false}else{sy+=(scrollY-sy)*(1-Math.exp(-dt*8));if(Math.abs(scrollY-sy)<.3)sy=scrollY}
+  sheets(scrollY);tab(sy);
+  if(first&&now-born>900)pace(Math.min(raw,1000));if(rest)return;
   /* resizing empties the canvas, so it happens before the frame is drawn */
-  if(raw<600&&now-born>1200){slow=slow*.96+Math.min(raw,160)*.04;if(count%50===0){if(slow>25&&q>.5){q=Math.max(.5,q*.82);size();slow=17}else if(slow<17.2&&q<1&&count%600===0){q=Math.min(1,q*1.12);size()}}}
-  const clip=walk?place(sy,o):null;tab(scrollY);
-  Object.assign(alley.state,o);alley.clip(clip);alley.render(6+(now-born)/1000,count++%2===0||sy!==scrollY);
-}
+  if(raw<600&&now-born>1500){slow=slow*.96+Math.min(raw,160)*.04;if(count%45===0){if(slow>24&&rung<LADDER.length-1){rung++;size();slow=17}else if(slow<17.4&&rung>0&&count%900===0){rung--;size()}}}
+  count++;const lid=stops.find(q=>q.full&&q.top<=scrollY&&q.bottom>=scrollY+H);if(lid&&!snap&&count%30)return;
+  const o=at(sy);if(tall)o.hy+=gap(sy);px+=((fine.matches?mx:0)-px)*(1-Math.exp(-dt*3));o.x+=px*.5;o.yaw-=px*.012;
+  /* the opening: the road first, the city rises along it, and the tanker pulls out past you */
+  const age=(now-born)/1000;if(age<4.6){const g=ease(clamp((age-.1)/3.1)),k=ease(clamp((age-.9)/3.4));o.r*=g;o.gap=mix(Math.min(o.gap,-9),o.gap,k);o.d-=5*(1-ease(clamp(age/4.4)))}
+  Object.assign(world.state,o,scene);world.render(6+age,count%2===0||sy!==scrollY)}
 /* reduced motion: a set of still pictures, one per stop, with a short dissolve */
-function still(){const s=scrollY;tab(s);let k=keys[0];for(const c of keys)if(s>=c.s-.2*H)k=c;if(k===shown||busy)return;const paint=()=>{Object.assign(alley.state,k);alley.render(6)};if(!shown){shown=k;paint();return}
+function still(){const s=scrollY;tab(s);h1.style.opacity=(1-ss(.2*H,.5*H,s)).toFixed(3);if(!world)return;let k=keys[0];for(const c of keys)if(s>=c.s-.2*H)k=c;if(k===shown||busy)return;const paint=()=>{Object.assign(world.state,k,scene);world.render(6)};if(!shown){shown=k;paint();return}
   busy=true;root.classList.add('swap');setTimeout(()=>{shown=k;paint();root.classList.remove('swap');busy=false;setTimeout(still,60)},240)}
 
 /* getting around */
 let ride=0;const stopRide=()=>{cancelAnimationFrame(ride);ride=0};for(const e of['wheel','touchstart','keydown'])addEventListener(e,stopRide,{passive:true});
-function go(el,smooth){const y=clamp(Math.round(el.getBoundingClientRect().top+scrollY+(walk||el===contact||el.id==='top'?1:.30*H)),0,root.scrollHeight-innerHeight);stopRide();if(!smooth||quiet()){scrollTo(0,y);snap=true;return}
-  const from=scrollY,t0=performance.now(),n=clamp(500+Math.abs(y-from)/H*150,650,1900);const f=t=>{const k=clamp((t-t0)/n),e=k<.5?8*k**4:1-(-2*k+2)**4/2;scrollTo(0,mix(from,y,e));ride=k<1?requestAnimationFrame(f):0};ride=requestAnimationFrame(f)}
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;const n=$(a.hash);if(!n)return;e.preventDefault();history.pushState(null,'',a.hash);const h=n.id==='work'?$('#h-ppn'):n.querySelector('h1,h2')||n;h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});go(n,e.detail>0)});
+function go(n,smooth){const y=Math.round(target(n));stopRide();if(!smooth||quiet()){scrollTo(0,y);snap=true;return}
+  const from=scrollY,t0=performance.now(),T=clamp(600+Math.abs(y-from)/H*130,700,2400);const f=t=>{const k=clamp((t-t0)/T),e=k<.5?8*k**4:1-(-2*k+2)**4/2;scrollTo(0,mix(from,y,e));ride=k<1?requestAnimationFrame(f):0};ride=requestAnimationFrame(f)}
+const where=$('.where'),menu=on=>{nav.classList.toggle('open',on);where.setAttribute('aria-expanded',on)};where.onclick=()=>menu(!nav.classList.contains('open'));
+document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target))menu(false)});nav.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){menu(false);where.focus()}});nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))menu(false)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;const n=$(a.hash);if(!n)return;e.preventDefault();menu(false);history.pushState(null,'',a.hash);const h=n.querySelector('h2,h3')||n;h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});go(n,e.detail>0)});
 addEventListener('popstate',()=>{go(location.hash&&$(location.hash)||$('#top'),false)});
-document.addEventListener('focusin',e=>{if(!walk||ride)return;const w=stops.find(s=>s.el.contains(e.target));if(w&&e.target.matches(':focus-visible')&&(scrollY<w.top-2||scrollY>w.end)){scrollTo(0,w.top+1);snap=true}});
 const copy=$('[data-copy]'),label=$('[data-copy-label]');let back=0;label.setAttribute('aria-live','polite');
-copy.onclick=async()=>{try{await navigator.clipboard.writeText('imamwicaksonosuherman@gmail.com');label.textContent='Copied';copy.classList.add('copied')}catch{const r=document.createRange();r.selectNodeContents($('.mail>a'));getSelection().removeAllRanges();getSelection().addRange(r);label.textContent='Selected, press Ctrl C'}clearTimeout(back);back=setTimeout(()=>{label.textContent='Copy address';copy.classList.remove('copied')},1900)};
+copy.onclick=async()=>{try{await navigator.clipboard.writeText('imamwicaksonosuherman@gmail.com');label.textContent='Copied';copy.classList.add('copied')}catch{const r=document.createRange();r.selectNodeContents($('.address'));getSelection().removeAllRanges();getSelection().addRange(r);label.textContent='Press Ctrl C'}clearTimeout(back);back=setTimeout(()=>{label.textContent='Copy address';copy.classList.remove('copied')},1900)};
 
-/* shutters and windows, when the page is read as a plain column */
-const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!walk){e.target.classList.add('open');seen.unobserve(e.target)}}),{threshold:.3});
-
-layout(true);tab(scrollY);addEventListener('scroll',()=>{if(!alley)tab(scrollY)},{passive:true});
+layout(true);tab(scrollY);addEventListener('scroll',()=>{if(!world||rest)tab(scrollY)},{passive:true});new ResizeObserver(()=>layout(true)).observe($('main'));
+const breath=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 (async()=>{
   const probe=document.createElement('canvas').getContext('webgl2');if(!probe)throw 0;probe.getExtension('WEBGL_lose_context')?.loseContext();
-  performance.mark('start');const[{createAlley}]=await Promise.all([import('./alley.js'),document.fonts.load('40px Federo','Kafé')]);
-  performance.mark('loaded');alley=createAlley({canvas:city,sky,still:calm.matches});await alley.ready;const keep=location.hash&&$(location.hash);layout(true);if(keep)go(keep,false);
-  city.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('lit-up')});
+  const[{createWorld}]=await Promise.all([import('./world.js'),document.fonts.load('800 40px "Mona Sans"','Ag'),document.fonts.load('500 40px "Mona Sans"','Ag')]);
+  world=createWorld({canvas:city,sky,still:calm.matches,onsky:()=>{layout(true);world.sky(keys[0]);root.classList.add('sky-up')}});await world.ready;performance.mark('ready');const keep=location.hash&&$(location.hash);layout(true);if(keep)go(keep,false);
+  city.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('lit-up','sky-up');root.classList.add('flat')});
   addEventListener('pointermove',e=>{mx=e.clientX/W-.5},{passive:true});
   let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{layout();shown=null;snap=true;if(quiet())still()},120)});calm.addEventListener('change',()=>location.reload());
-  if(!calm.matches){Object.assign(alley.state,START());alley.render(6);performance.mark('first');if(walk)await warm();performance.mark('warm')}root.classList.add('lit-up');
-  if(quiet()){still();addEventListener('scroll',still,{passive:true})}else{born=prev=performance.now();slow=16;requestAnimationFrame(frame)}
+  if(calm.matches||keep)await world.fill(breath);
+  /* the first pictures are drawn behind the curtain, so the opening runs from its first frame. The first ones also carry the uploads; a device that is still slow after them gets still pictures */
+  if(!quiet())for(let i=0;i<3;i++){Object.assign(world.state,keep?at(scrollY):keys[0],scene,i?{}:{r:5});const t=performance.now();world.render(6);await world.drain();const ms=performance.now()-t;if(ms>[2500,1200,350][i]){rest=true;first=null;rung=ms>1200?4:1;layout(true);break}}
+  root.classList.add('lit-up','sky-up');performance.mark('shown');
+  if(quiet()){still();addEventListener('scroll',still,{passive:true})}else{born=prev=performance.now();if(keep)born-=5000;slow=16;requestAnimationFrame(frame)}
+  /* the rest of the route is laid while the opening plays, a little per frame */
+  if(!world.full)await world.fill(breath);performance.mark('full');shown=null;if(quiet())still();root.dataset.full='1';
 })().catch(e=>{if(e)console.error(e);root.classList.add('flat')});
