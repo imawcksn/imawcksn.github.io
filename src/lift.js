@@ -25,6 +25,8 @@ export function building(){
     return F.map(q=>q.done?1e3:q.r)}
   const settle=()=>F.forEach(q=>q.p>=0&&!q.done&&finish(q));
   function buttons(s,on){bar.classList.toggle('on',on);let k=0;F.forEach((q,i)=>{if(q.top<s+H*.5)k=i});if(k===now)return;now=k;bar.style.setProperty('--at',k);links.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}
+  // an answer given while the colour is still running has to be seen, so the colour arrives at once
+  for(const q of F)q.el.addEventListener('click',()=>q.p>=0&&!q.done&&finish(q));
   // a floor is met with its room in the middle of the screen; on a phone the room starts under the two bars
   const target=el=>{const q=F.find(q=>q.el===el);return q&&(wide?q.line-q.h*m*.5-H*.5:q.top-122)};
   return{measure,cam,flood,settle,buttons,target,paper:on=>F.forEach(q=>dry(q,on&&!q.done)),all:()=>F.forEach(finish)}}

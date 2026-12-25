@@ -71,8 +71,10 @@ function at(s){let i=0;while(i<keys.length-2&&s>=keys[i+1].s)i++;const a=keys[i]
 const target=n=>{const floor=site&&lift.target(n);if(floor||floor===0)return clamp(floor,0,root.scrollHeight-H);if(n.id==='do')return down(n)-(W>=960?0:122);const e=n.querySelector('.sheet')||(n.id==='contact'?write:n),b=down(e);if(n.id==='top')return 0;return clamp(n.id==='contact'?b-Math.max(84,(H-write.offsetHeight)*.6):b-(W>=960?Math.min(84,.1*H):.30*H),0,root.scrollHeight-H)};
 
 let first=[],fold=0;
+/* once the 3D picture stops, nothing it moved may stay half way */
+function rested(){lift?.all();for(const s of stops)s.sheet.style.transform='';h1.style.transform=h1.style.opacity=''}
 function pace(ms){first.push(ms);if(first.length<10)return;const stuck=first.sort((a,b)=>a-b)[4]>60;first=[];if(!stuck){first=null;return}if(rung<4){rung=4;size();return}
-  first=null;rest=true;rung=1;for(const s of stops)s.sheet.style.transform='';layout(true);still();addEventListener('scroll',still,{passive:true})}
+  first=null;rest=true;rung=1;rested();layout(true);still();addEventListener('scroll',still,{passive:true})}
 let sy=scrollY,snap=true,prev=0,px=0,mx=0,born=0,slow=0,beat=16,tick=99,since=0,hold=900,count=0,shown=null,busy=false;
 /* each sheet swings up from the road and settles flat */
 function sheets(s){for(const q of stops){const p=clamp((H-(q.top-s))/(.46*H));if(p<=0||p>=1||s>q.bottom){if(q.on){q.on=false;q.sheet.style.transform=''}continue}const e=(1-p)**2;q.on=true;q.sheet.style.transform=`translate3d(0,${(e*70).toFixed(1)}px,0) rotateX(${(-e*22).toFixed(2)}deg) rotateY(${(e*(q.full?0:q.side*9)).toFixed(2)}deg) scale(${(1-e*.06).toFixed(4)})`}
@@ -99,28 +101,30 @@ function frame(now){
   const age=(now-born)/1000;if(age<4.6){const g=ease(clamp((age-.1)/3.1)),k=ease(clamp((age-.9)/3.4));o.r*=mix(g,1,o.lock);o.gap=mix(Math.min(o.gap,-9),o.gap,k);o.d-=5*(1-ease(clamp(age/4.4)))*free}
   Object.assign(world.state,o,scene);world.render(6+age,count%2===0||sy!==scrollY)}
 /* reduced motion: a set of still pictures, one per stop, with a short dissolve */
-function still(){const s=scrollY;tab(s);h1.style.opacity=(1-ss(.2*H,.5*H,s)).toFixed(3);if(!world)return;let k=keys[0];for(const c of keys)if(s>=c.s-.2*H)k=c;if(k===shown||busy)return;const paint=()=>{Object.assign(world.state,k,scene);world.render(6)};if(!shown){shown=k;paint();return}
+function still(){if(root.classList.contains('flat'))return;const s=scrollY;tab(s);h1.style.opacity=(1-ss(.2*H,.5*H,s)).toFixed(3);if(!world)return;let k=keys[0];for(const c of keys)if(s>=c.s-.2*H)k=c;if(k===shown||busy)return;const paint=()=>{Object.assign(world.state,k,scene);world.render(6)};if(!shown){shown=k;paint();return}
   busy=true;root.classList.add('swap');setTimeout(()=>{shown=k;paint();root.classList.remove('swap');busy=false;setTimeout(still,60)},240)}
 
 /* getting around */
+const spot=()=>document.getElementById(location.hash.slice(1));
 let ride=0;const stopRide=()=>{cancelAnimationFrame(ride);ride=0};for(const e of['wheel','touchstart','keydown'])addEventListener(e,stopRide,{passive:true});
 function go(n,smooth){const y=Math.round(target(n));stopRide();if(!smooth||quiet()){scrollTo(0,y);snap=true;return}
   const from=scrollY,t0=performance.now(),T=clamp(600+Math.abs(y-from)/H*130,700,2400);const f=t=>{const k=clamp((t-t0)/T),e=k<.5?8*k**4:1-(-2*k+2)**4/2;scrollTo(0,mix(from,y,e));ride=k<1?requestAnimationFrame(f):0};ride=requestAnimationFrame(f)}
 const where=$('.where'),menu=on=>{nav.classList.toggle('open',on);where.setAttribute('aria-expanded',on)};where.onclick=()=>menu(!nav.classList.contains('open'));
 document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target))menu(false)});nav.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){menu(false);where.focus()}});nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))menu(false)});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;if(a.hash==='#brief')return;const n=$(a.hash);if(!n)return;e.preventDefault();menu(false);history.pushState(null,'',a.hash);const h=n.querySelector('h2,h3')||n;h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});go(n,e.detail>0)});
-addEventListener('popstate',()=>{if(short.sync())return;go(location.hash&&$(location.hash)||$('#top'),false)});
+// an older entry may carry the address of the other language
+addEventListener('popstate',()=>{const own=$('.lang [aria-current]').pathname;if(location.pathname!==own)history.replaceState(history.state,'',own+location.hash);if(short.sync())return;go(spot()||$('#top'),false)});
 const calmCopy=address(()=>say.copy),short=brief(on=>{if(on)menu(false);if(quiet())fold=0});videos();
 languages(()=>{lift?.settle();calmCopy()},w=>{say=w;speak(w);world?.say(w.wall);last=-2;layout(true);tab(scrollY)});
 
 layout(true);tab(scrollY);short.sync();addEventListener('scroll',()=>{if(!world||rest)tab(scrollY)},{passive:true});new ResizeObserver(()=>layout(true)).observe($('main'));
 /* without a 3D picture the rooms are shown as pictures and the page scrolls as it is */
-const flat=()=>{rest=true;root.classList.add('flat');layout(true);short.sync()};
+const flat=()=>{rest=true;root.classList.add('flat');rested();layout(true);short.sync()};
 const breath=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 (async()=>{
   const probe=document.createElement('canvas').getContext('webgl2');if(!probe)throw 0;probe.getExtension('WEBGL_lose_context')?.loseContext();
   const[{createWorld}]=await Promise.all([import('./world.js'),document.fonts.load('800 40px "Mona Sans"','Ag'),document.fonts.load('500 40px "Mona Sans"','Ag')]);
-  world=createWorld({canvas:city,sky,still:calm.matches,page:home?'home':'pertamina',office:!quiet(),words:say.wall,onsky:()=>{layout(true);world.sky(keys[0]);root.classList.add('sky-up')}});await world.ready;performance.mark('ready');const keep=location.hash&&location.hash!=='#brief'&&$(location.hash);layout(true);if(keep)go(keep,false);
+  world=createWorld({canvas:city,sky,still:calm.matches,page:home?'home':'pertamina',office:!quiet(),words:say.wall,onsky:()=>{layout(true);world.sky(keys[0]);root.classList.add('sky-up')}});await world.ready;performance.mark('ready');const keep=location.hash!=='#brief'&&spot();layout(true);if(keep)go(keep,false);
   city.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('lit-up','sky-up');flat()});
   addEventListener('pointermove',e=>{mx=e.clientX/W-.5},{passive:true});
   let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{layout();shown=null;snap=true;if(quiet())still()},120)});calm.addEventListener('change',()=>location.reload());

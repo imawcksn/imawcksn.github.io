@@ -17,7 +17,7 @@ export function languages(before,after){
       catch{location.href=a.pathname+location.hash}})}}
 
 /* a video takes the place of its picture. YouTube hears nothing before the click */
-export function videos(){for(const a of $$('a.video'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+a.dataset.embed+'autoplay=1';f.title=$('b',a).textContent;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';$('.pic',a).hidden=true;a.before(f);f.focus()})}
+export function videos(){for(const a of $$('a.video'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(a.previousElementSibling){a.previousElementSibling.focus();return}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+a.dataset.embed+'autoplay=1';f.title=$('b',a).textContent;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';$('.pic',a).hidden=true;a.before(f);f.focus()})}
 
 export function address(say){const copy=$('[data-copy]'),label=$('[data-copy-label]');let back=0,home='';label.setAttribute('aria-live','polite');
   copy.onclick=async()=>{const w=say();if(!back)home=label.textContent;try{await navigator.clipboard.writeText($('.address').textContent);label.textContent=w.done;copy.classList.add('copied')}catch{const r=document.createRange();r.selectNodeContents($('.address'));getSelection().removeAllRanges();getSelection().addRange(r);label.textContent=w.manual}
@@ -26,7 +26,11 @@ export function address(say){const copy=$('[data-copy]'),label=$('[data-copy-lab
 
 /* the 30-second version: an address of its own (#brief), so it can be sent, and the back button leaves it */
 export function brief(turn){const el=$('#brief');if(!el)return{is:()=>false,sync(){}};let on=false,from=null,pushed=false;const rest=$$('main,.nav,.floors,.skip,h1');
-  const set=v=>{if(v===on)return;on=v;root.classList.toggle('brief-on',v);rest.forEach(n=>n.inert=v);turn(v);if(v){from=document.activeElement;const h=$('h2',el);h.tabIndex=-1;h.focus({preventScroll:true});el.scrollTop=0}else(from&&from!==document.body?from:$('.short')).focus({preventScroll:true})};
+  // the browser drops the focus itself when the address changes to a floor, so it is given once more a frame later
+  const focus=n=>{n?.focus({preventScroll:true});requestAnimationFrame(()=>document.activeElement===document.body&&n?.focus({preventScroll:true}))};
+  const set=v=>{if(v===on)return;on=v;root.classList.toggle('brief-on',v);rest.forEach(n=>n.inert=v);turn(v);if(v){from=document.activeElement;const h=$('h2',el);h.tabIndex=-1;focus(h);el.scrollTop=0}
+    // on a phone the button that opened it is inside the closed menu
+    else focus([from,$('.short'),$('.where')].find(n=>n&&n!==document.body&&n.getClientRects().length&&getComputedStyle(n).visibility==='visible'))};
   const leave=()=>{if(pushed)history.back();else{history.replaceState(null,'',location.pathname);set(false)}};
   document.addEventListener('click',e=>{const a=e.target.closest('a[href="#brief"]');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();history.pushState(null,'','#brief');pushed=true;set(true)});
   $('[data-back]').onclick=leave;$('[data-print]').onclick=()=>print();addEventListener('keydown',e=>{if(on&&e.key==='Escape')leave()});

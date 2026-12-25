@@ -196,7 +196,7 @@
    ],
    [
     "Penerimaan di SPBU",
-    "Posisi truk di peta, pemeriksaan bongkar, dan klaim kekurangan, di satu tempat."
+    "Posisi truk di peta langsung, pemeriksaan bongkar, dan klaim kekurangan, di satu tempat."
    ],
    [
     "Absensi dan cek kendaraan",
@@ -537,7 +537,7 @@
    "ready": "Keempatnya lolos. Laporan siap ditandatangani.",
    "sign": "Tanda tangani laporan",
    "again": "Ulangi",
-   "signed": "Ditandatangani. Truk ini bisa lanjut ke terminal untuk tes berikutnya."
+   "signed": "Ditandatangani. Truk ini bisa lanjut ke terminal untuk tes di lokasi."
   },
   "handover": {
    "off": "Tidak ada, di laut",
