@@ -1,0 +1,16 @@
+{
+  "name": "imawcksn.github.io",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('js',{recursive:true,force:true})\" && esbuild src/main.js --bundle --minify --format=esm --splitting --outdir=js --target=es2020",
+    "dev": "node tools/dev.mjs 4180",
+    "check": "node tools/check.mjs",
+    "poster": "esbuild src/alley.js --bundle --format=esm --outfile=js/lab.js --target=es2020 && node tools/poster.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}
