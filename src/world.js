@@ -1,17 +1,18 @@
-import {WebGLRenderer,Scene,PerspectiveCamera,OrthographicCamera,ShaderMaterial,Mesh,InstancedMesh,Points,Group,BufferGeometry,BufferAttribute,InstancedBufferGeometry,InstancedBufferAttribute,PlaneGeometry,DataTexture,RedFormat,RepeatWrapping,LinearFilter,LinearMipmapLinearFilter,NearestFilter,WebGLRenderTarget,DepthTexture,UnsignedIntType,CustomBlending,AddEquation,OneFactor,ZeroFactor,OneMinusSrcAlphaFactor,DoubleSide,Matrix4,Vector3,Vector4,DynamicDrawUsage,LinearSRGBColorSpace,CanvasTexture,NoColorSpace,Frustum,Box3,Quaternion,Euler,BoxGeometry} from 'three';
+import {WebGLRenderer,Scene,PerspectiveCamera,OrthographicCamera,ShaderMaterial,Mesh,InstancedMesh,Points,Group,BufferGeometry,BufferAttribute,InstancedBufferGeometry,InstancedBufferAttribute,PlaneGeometry,DataTexture,RedFormat,RepeatWrapping,LinearFilter,LinearMipmapLinearFilter,NearestFilter,WebGLRenderTarget,DepthTexture,UnsignedIntType,CustomBlending,AddEquation,OneFactor,ZeroFactor,OneMinusSrcAlphaFactor,DoubleSide,Matrix4,Vector3,Vector4,DynamicDrawUsage,LinearSRGBColorSpace,CanvasTexture,NoColorSpace,Frustum,Box3,BoxGeometry} from 'three';
 import {skyFrag,paintVert,paintFrag,depthVert,depthFrag,glowVert,glowFrag,wireVert,wireFrag,roomVert,roomFrag} from './glsl.js';
 import {light} from './light.js';
 import {signs} from './signs.js';
 import {tanker,car,bike,bus,boxTruck,lrt,ferry,plane,forklift,mesh} from './rides.js';
 import {person,live} from './people.js';
 import {Bag,box,quad,unpack,hex} from './kit.js';
-import {FLOORS,HX,HZ} from './floors.js';
-import {walls,slide,graph} from './walls.js';
+import {FLOORS,INK,LINE,HX,HZ} from './floors.js';
+import {walls,slide,graph,lint} from './walls.js';
+import {open,play} from './acts.js';
 const LAMPS=12,MORNING=-1010,ss=(a,b,v)=>{const k=Math.min(1,Math.max(0,(v-a)/(b-a)));return k*k*(3-2*k)},mod=(a,n)=>((a%n)+n)%n;
 // The vehicles that lead the way. Each waits at z0, drives the listed line and stays where its job is done.
 const track=pts=>z=>{let i=0;while(i<pts.length-2&&z<pts[i+1][0])i++;const[a,b]=[pts[i],pts[i+1]],k=ss(0,1,(a[0]-z)/(a[0]-b[0]));return a[1]+(b[1]-a[1])*k};
 const LEADS=[{make:m=>tanker(m),z0:60,z1:-523,x:track([[60,-1.25],[-203,-1.25],[-222,0],[-501,0],[-523,-11]])},{make:m=>boxTruck(m),z0:-566,z1:-643,x:track([[-566,-5.2],[-580,-5.2],[-600,-1.8],[-643,-1.8]])},{make:m=>car(m,'#eef0f1',.22),z0:-678,z1:-826,x:track([[-678,-5.2],[-694,-1.8],[-808,-1.8],[-826,-5.2]])},{make:m=>bike(m,'#2b6fb0','#f4f5f6'),z0:-866,z1:-905,x:track([[-866,-5.2],[-878,-3.2],[-892,-3.2],[-905,-5.4]])}];
-const REACH=4.7;
+const REACH=4.7,SCREENS={slide,graph,lint};
 const ROUTE={home:['rasuna','workshop','harbour','station','hub','dili','waru','beyond'],pertamina:['workshop','harbour','station','hub']};
 export function createWorld({canvas,sky,still=false,check=false,onsky,page='home',office:rooms=true,words}){
   const sg=sky.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});let su=null,sp=null;const sx=sg?.getExtension('KHR_parallel_shader_compile');
@@ -46,34 +47,28 @@ export function createWorld({canvas,sky,still=false,check=false,onsky,page='home
   const here=async n=>(await import('./load.js')).load(n),build=n=>yard?new Promise(r=>{calls.set(n,r);yard.postMessage(n)}):here(n);
   const order=ROUTE[page],first=build(order[0]);const geos=s=>Object.fromEntries([...s.g.children,...s.fl.children].filter(m=>m.isMesh).map(m=>[m.name,m.geometry]));
   {const b=new Bag();quad(b,'ground',[[-900,-.5,90],[900,-.5,90],[900,-.5,-1500],[-900,-.5,-1500]],'#4f555c',{z:3,w:0});const m=mesh(b,mats);m.children[0].layers.set(1);m.children[0].frustumCulled=false;scene.add(m);spots.floor=m}
-  // the office: seven rooms and a roof, each with its own colour, lamps and height. Heights come from the page, so a room hangs where its text stands
-  const raised={value:0};const house=page==='home'&&rooms?FLOORS.map(([id,colour,,h])=>({id,h,y:0,fill:-1,ready:false,k:{},u:{...U,uRaise:raised,uFC:{value:new Vector3(...hex(colour))},uFl:{value:new Vector4(0,0,0,-1)},uAmb:{value:new Vector3(.36,.32,.35)},uLamp:{value:Array.from({length:7},()=>new Vector4(0,-99,0,.1))},uLampC:{value:Array.from({length:7},()=>new Vector3())}}})):[];
-  let stood=null,bands=[],sheet=null,pic=null,plot=null,roofG=null,said=words;const canvasMap=(c,mip)=>{const t=new CanvasTexture(c);t.colorSpace=NoColorSpace;t.generateMipmaps=!!mip;t.minFilter=mip?LinearMipmapLinearFilter:LinearFilter;t.anisotropy=mip?U.uMap.value.anisotropy:1;return t};
+  // the office: seven rooms and a roof, each with its own lamps and height. Heights come from the page, so a room hangs where its text stands
+  const raised={value:0},vec=c=>({value:new Vector3(...hex(c))});const house=page==='home'&&rooms?FLOORS.map(([id,h])=>({id,h,y:0,r:-1,ready:false,k:{},props:{},u:{...U,uRaise:raised,uPa:vec(INK),uIn:vec(LINE),uFl:{value:new Vector4(0,0,0,-1)},uAct:{value:new Vector4(0,0,0,0)},uWave:{value:-99},uLit:{value:1},uAmb:{value:new Vector3(.30,.29,.31)},uLamp:{value:Array.from({length:7},()=>new Vector4(0,-99,0,.1))},uLampC:{value:Array.from({length:7},()=>new Vector3())}}})):[];
+  let stood=null,bands=[],sheet=null,roofG=null,said=words;const canvasMap=(c,mip)=>{const t=new CanvasTexture(c);t.colorSpace=NoColorSpace;t.generateMipmaps=!!mip;t.minFilter=mip?LinearMipmapLinearFilter:LinearFilter;t.anisotropy=mip?U.uMap.value.anisotropy:1;return t};
+  const own=o=>o.traverse(q=>{q.layers.set(3);q.frustumCulled=false});
   function raise(P,i){const f=house[i],mk=(d,x)=>new ShaderMaterial({vertexShader:roomVert,fragmentShader:roomFrag,side:DoubleSide,defines:{[d]:1},uniforms:{...f.u,...x}});f.u.uMap={value:sheet};
-    const set={solid:mk('SOLID'),gloss:mk('GLOSS'),sign:mk('SIGN'),emit:mk('EMIT')},g=new Group();f.set=set;f.P=P;f.g=g;f.props={};const own=o=>{o.traverse(q=>{q.layers.set(3);q.frustumCulled=false});return o};
-    for(const k in P.b){const[kind,name]=k.split('_');let m=set[kind];if(name==='slide'){pic=slide();pic.map=canvasMap(pic.canvas);renderer.initTexture(pic.map);m=mk('SIGN',{uMap:{value:pic.map}})}if(name==='graph'){plot=graph();plot.map=canvasMap(plot.canvas);renderer.initTexture(plot.map);m=mk('SIGN',{uMap:{value:plot.map}})}const q=new Mesh(unpack(P.b[k]),m);q.name=k;if(name)f.props[name]=q;g.add(q)}
-    f.folk=P.folk.map(q=>{const o=person(set,q.p);o.position.set(...q.at);o.rotation.y=q.ry;o.userData.y0=q.at[1];o.userData.speed=0;g.add(o);return o});
-    if(P.ring){f.ring=wire(3);f.ring.material.blendDst=OneMinusSrcAlphaFactor;f.ring.material.uniforms.uC.value.set(.86,.06,.13);scene.remove(f.ring);g.add(f.ring);f.ringK=0;f.ringAt=-1}
-    if(P.blocks){const G=new BoxGeometry(.27,.27,.27),n=G.attributes.position.count,C=['#ff5a4d','#ffc629','#33c2a5','#5b8cff','#ff8a5c'].map(hex);G.setAttribute('auxq',new BufferAttribute(new Int16Array(Array.from({length:n},()=>[2048,4096,0,0]).flat()),4));G.setAttribute('pivq',new BufferAttribute(new Int16Array(n*4),4));f.blocks=C.map((c,r)=>{const q=G.clone();q.setAttribute('color',new BufferAttribute(new Float32Array(Array.from({length:n},()=>c).flat()),3));const I=new InstancedMesh(q,set.solid,5);I.instanceMatrix.setUsage(DynamicDrawUsage);g.add(I);return{I,k:0,list:P.blocks.filter(b=>b.row===r)}})}
-    own(g);scene.add(g);f.ready=true;return f}
+    const set=f.set={solid:mk('SOLID'),gloss:mk('GLOSS'),sign:mk('SIGN'),emit:mk('EMIT'),soft:Object.assign(mk('SOFT'),{transparent:true,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,blendSrc:OneFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor})},g=f.g=new Group();f.P=P;
+    for(const k in P.b){const[kind,name]=k.split('_');let m=set[kind];if(kind==='sign'&&name){const s=SCREENS[name](),map=canvasMap(s.canvas);s.draw({},said);renderer.initTexture(map);f.view={s,map,key:''};m=mk('SIGN',{uMap:{value:map}})}const q=new Mesh(unpack(P.b[k]),m);q.name=k;q.renderOrder=kind==='soft'?1:0;if(name)f.props[name==='far'||kind==='sign'?name:k]=q;g.add(q)}
+    open(f,{wire:k=>{const m=wire(k);scene.remove(m);m.visible=true;return m}});own(g);scene.add(g);return f}
   // the front of the building between two rooms is one flat colour, the same as the page beside it
   function facade(){const G=new BoxGeometry(2*REACH,1,10).translate(0,.5,-5),n=G.attributes.position.count;G.setAttribute('color',new BufferAttribute(new Float32Array(n*3).fill(1),3));G.setAttribute('auxq',new BufferAttribute(new Int16Array(Array.from({length:n},()=>[2048,8192,0,0]).flat()),4));G.setAttribute('pivq',new BufferAttribute(new Int16Array(n*4),4));
     bands=house.map(f=>{const m=new ShaderMaterial({vertexShader:roomVert,fragmentShader:roomFrag,side:DoubleSide,defines:{EMIT:1},uniforms:f.u});return[0,1].map(()=>{const b=new Mesh(G,m);b.layers.set(3);b.frustumCulled=false;scene.add(b);return b})})}
-  function stand(p=stood){stood=p;if(!p||!house.length)return;const{y,top,low}=p;house.forEach((f,i)=>{f.y=y[i];if(f.g){f.g.position.set(HX,f.y,HZ);const m=f.P.me;f.u.uFl.value.set(HX+m[0],f.y+m[1],HZ+m[2],f.fill);f.P.lamps.forEach((l,j)=>{f.u.uLamp.value[j].set(HX+l.p[0],f.y+l.p[1],HZ+l.p[2],l.r);const k=l.I*1.7;f.u.uLampC.value[j].set(l.c[0]**1.6*k,l.c[1]**1.6*k,l.c[2]**1.6*k)})}
-      if(bands[i]){const[a,b]=bands[i],up=Math.max(.001,top[i]-(f.y+f.h)),dn=Math.max(.001,f.y-.33-low[i]);a.position.set(HX,f.y+f.h-.002,HZ);a.scale.y=up+.004;b.position.set(HX,low[i],HZ);b.scale.y=dn;f.over=i<6&&y[i+1]+house[i+1].h>low[i]+.02}});if(roofG)roofG.position.set(HX,top[0],HZ)}
-  const seen=new Frustum(),bx=new Box3(),mv=new Matrix4(),qt=new Quaternion(),eu=new Euler(),one=new Vector3(1,1,1),ps=new Vector3();
-  /* rooms on the screen: people, screens, blocks and the red ring. blind is true when no window or street can be seen */
+  function stand(p=stood){stood=p;if(!p||!house.length)return;const{y,top,low}=p;house.forEach((f,i)=>{const dy=y[i]-f.y;f.y=y[i];if(f.g){f.g.position.set(HX,f.y,HZ);f.u.uFl.value.y+=dy;f.base=f.P.lamps.map((l,j)=>{f.u.uLamp.value[j].set(HX+l.p[0],f.y+l.p[1],HZ+l.p[2],l.r);const k=l.I*1.7;return f.u.uLampC.value[j].set(l.c[0]**1.6*k,l.c[1]**1.6*k,l.c[2]**1.6*k).clone()})}
+      if(bands[i]){const[a,b]=bands[i],up=Math.max(.001,top[i]-(f.y+f.h)),dn=Math.max(.001,f.y-.33-low[i]);a.position.set(HX,f.y+f.h-.002,HZ);a.scale.y=up+.004;b.position.set(HX,low[i],HZ);b.scale.y=dn;f.over=i<6&&y[i+1]+house[i+1].h>low[i]-.05}});if(roofG)roofG.position.set(HX,top[0],HZ)}
+  const seen=new Frustum(),bx=new Box3(),mv=new Matrix4();
+  /* the rooms on the screen. blind is true when no window or street can be seen */
   function office(time,dt){const near=house.length&&st.up>.002&&cam.position.z>HZ-1&&cam.position.z<60;raised.value=st.up;let blind=!!near&&st.lock>=1&&st.cover;if(!near){for(const f of house)if(f.g)f.g.visible=false;for(const p of bands)for(const b of p)b.visible=false;if(roofG)roofG.visible=false;return false}
     mv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);seen.setFromProjectionMatrix(mv);const far=st.lock<1&&st.y>7;bands.forEach((p,i)=>p.forEach((b,j)=>{b.visible=true;b.scale.z=j&&house[i].over?.03:far?1:.59}));if(roofG){roofG.visible=true;bx.min.set(HX-REACH,roofG.position.y+.1,HZ-10);bx.max.set(HX+REACH,roofG.position.y+7,HZ);if(seen.intersectsBox(bx))blind=false}
-    house.forEach((f,i)=>{if(!f.g){blind=false;return}bx.min.set(HX-REACH,f.y-.34,HZ-10);bx.max.set(HX+REACH,f.y+f.h,HZ);const on=seen.intersectsBox(bx);f.g.visible=on;if(f.props.far)f.props.far.visible=far;const r=st.fill[i]??-1;f.fill=r;f.u.uFl.value.w=r;if(!on)return;if(f.P.win)blind=false;
-      const lit=Math.min(1,Math.max(0,r/4));if(lit>0)for(const q of f.P.glows)glow(HX+q.p[0],f.y+q.p[1],HZ+q.p[2],...q.c,q.s,q.a*lit);
-      for(const q of f.folk)live(q,time);const J=st.job[i],go=(k,to,v)=>k+(to-k)*(still?1:1-Math.exp(-dt*v));
-      if(f.ring){const at=J>=0?(f.P.ring[J]?J:0):-1,want=at>=0&&(f.P.ring.length>1||J===1);if(want&&at!==f.ringAt){f.ringAt=at;f.ringK=0}f.ringK=want?Math.min(1,f.ringK+(still?1:dt/.55)):0;f.ring.visible=f.ringK>0;if(f.ring.visible){const[x,y,z,w,h]=f.P.ring[f.ringAt];f.ring.position.set(x,y,z);f.ring.scale.set(w*2,h*2,1);f.ring.material.uniforms.uP.value=1-(1-f.ringK)**3}}
-      if(pic&&f.props.slide){const run=J>0?Math.min(1,(f.t=(f.t??0)+(still?9:dt))/2.6):(f.t=0,.62),k=J>0?1-(1-run)**1.6:.62,c=Math.round(k*200)+(said.slide||'')+said.minutes;if(c!==pic.key){pic.key=c;pic.draw(k,said);pic.map.needsUpdate=true}for(const[n,w]of[['a',1.5],['b',1.9]]){const p=f.props[n];if(p){f.k[n]=go(f.k[n]??0,J>0&&f.t>w?1:0,5);p.position.y=-.82*(1-f.k[n]);p.visible=f.k[n]>.02}}}
-      if(plot&&f.props.graph){f.k.calm=go(f.k.calm??0,J===1?1:0,2.4);const c=Math.floor(time*6)+'|'+f.k.calm.toFixed(2);if(c!==plot.key&&r>0||!plot.key){plot.key=c;plot.draw(f.k.calm>.995?1:f.k.calm,time);plot.map.needsUpdate=true}}
-      if(f.blocks)for(const b of f.blocks){const r=f.blocks.indexOf(b);b.k=go2(b.k,r<J?1:0,still?9:dt/1.15);const key=b.k.toFixed(3);if(key===b.key)continue;b.key=key;b.list.forEach((q,j)=>{const u=Math.min(1,Math.max(0,b.k*1.5-j*.125)),e=u*u*(3-2*u),A=q.from,B=q.to;ps.set(A[0]+(B[0]-A[0])*e,A[1]+(B[1]-A[1])*e+Math.sin(u*3.1416)*.75,A[2]+(B[2]-A[2])*e+Math.sin(u*3.1416)*.35);qt.setFromEuler(eu.set(A[4]*(1-e),A[3]*(1-e),0));b.I.setMatrixAt(j,mv.compose(ps,qt,one))});b.I.instanceMatrix.needsUpdate=true}});
+    house.forEach((f,i)=>{if(!f.g){blind=false;return}bx.min.set(HX-REACH,f.y-.34,HZ-10);bx.max.set(HX+REACH,f.y+f.h,HZ);const on=seen.intersectsBox(bx);f.g.visible=on;if(f.props.far)f.props.far.visible=far;
+      if(!on){if(st.on[i]===2&&f.p<1&&f.base)f.p=1;return}if(f.P.win)blind=false;
+      play(f,{time,dt,still,on:st.on[i]||0,here:st.here===i,J:st.job[i],at:[HX,f.y,HZ],glow,words:said});
+      const lit=f.lit*Math.min(1,Math.max(0,f.r/4));if(lit>0)for(const q of f.P.glows)glow(HX+q.p[0],f.y+q.p[1],HZ+q.p[2],...q.c,q.s,q.a*lit)});
     return blind}
-  const go2=(k,to,v)=>k<to?Math.min(to,k+v):Math.max(to,k-v);
   // vehicles that lead
   const blobG=new PlaneGeometry(1,1).rotateX(-Math.PI/2),blobM=new ShaderMaterial({transparent:true,depthWrite:false,uniforms:{},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'precision highp float;varying vec2 v;void main(){vec2 q=smoothstep(1.,.45,abs(v));gl_FragColor=vec4(0.,0.,0.,.72*q.x*q.y);}'});
   const blob=(g,w,l)=>{const m=new Mesh(blobG,blobM);m.scale.set(w,1,l);m.position.y=.035;m.layers.set(2);m.renderOrder=1;g.add(m)};
@@ -105,7 +100,7 @@ export function createWorld({canvas,sky,still=false,check=false,onsky,page='home
   const PC=['#c79a63','#d8b27c','#b98a55','#e9e3d6'],crates=PC.map((c,i)=>{const b=new Bag(),w=.30+i*.05,h=.22+.09*(i%3);box(b,'solid',null,-w,w,0,h*2,-w*.9,w*.9,c,{seed:i*.2});box(b,'gloss',null,-.05,.05,0,h*2+.006,-w*.905,w*.905,'#e8d6b0',{});box(b,'solid',null,-w*.7,-w*.2,h*2,h*2+.005,-w*.5,w*.1,'#f6f7f8',{});return b}),NP=11;
   const parcels=[];for(let i=0;i<4;i++)for(const k in crates[i].b){const I=new InstancedMesh(crates[i].geometry(k),mats[k],NP*3);I.frustumCulled=false;I.instanceMatrix.setUsage(DynamicDrawUsage);I.userData.k=i;scene.add(I);parcels.push(I)}
 
-  let W=1,H=1,dpr=1,sk=.5,mirOn=true;const st={x:0,y:1.7,d:0,yaw:0,pitch:0,f:1,cx:.5,hy:.8,t:0,gap:16,r:150,check:[0,0,0,0],links:[1,1,1,1,1],pick:-1,lock:0,up:0,cover:false,fill:[],job:[]};let blind=false;
+  let W=1,H=1,dpr=1,sk=.5,mirOn=true;const st={x:0,y:1.7,d:0,yaw:0,pitch:0,f:1,cx:.5,hy:.8,t:0,gap:16,r:150,check:[0,0,0,0],links:[1,1,1,1,1],pick:-1,lock:0,up:0,cover:false,on:[],here:-1,job:[]};let blind=false;
   const m4=new Matrix4(),v3=new Vector3(),FL=new Matrix4().makeScale(1,-1,1);let ng=0,L=light(0),reach=150,last=0,frameN=0;const all=[];
   const glow=(x,y,z,r,g,b,s,a)=>{if(ng>=NG||a<=.004)return;gp[ng*3]=x;gp[ng*3+1]=y;gp[ng*3+2]=z;gc[ng*4]=r*a;gc[ng*4+1]=g*a;gc[ng*4+2]=b*a;gc[ng*4+3]=s;ng++};
   const how=(on,k,t)=>on==='lamp'?L.lamp:on==='blink'?(mod(t*.55+k,1)>.55?.35+.65*L.eve:0):1;
@@ -154,14 +149,17 @@ export function createWorld({canvas,sky,still=false,check=false,onsky,page='home
       const each=[...warm.children];for(const o of each){warm.children=[o];renderer.render(warm,cam);await drain()}})(),
     // the rest of the route, between frames
     async fill(pause=()=>rest(8),onfloor){
-      if(house.length){sheet=canvasMap(walls(said),true);renderer.initTexture(sheet);facade();await pause();const top=await build('roof');roofG=new Group();{const u={...house[0].u,uMap:{value:sheet}};for(const k in top.b)roofG.add(new Mesh(unpack(top.b[k]),new ShaderMaterial({vertexShader:roomVert,fragmentShader:roomFrag,side:DoubleSide,defines:{[k.toUpperCase()]:1},uniforms:{...u,uFl:{value:new Vector4(0,0,0,1e6)}}})))}roofG.traverse(o=>{o.layers.set(3);o.frustumCulled=false});scene.add(roofG);
-        for(let i=0;i<house.length;i++){const P=await build(house[i].id);await pause();const f=raise(P,i);stand();f.g.visible=false;if(!i){const w=new Scene();for(const m of Object.values(f.set)){const o=new Mesh(leads[3].g.children.find(m=>m.isMesh&&m.material===mats.solid).geometry,m);o.frustumCulled=false;w.add(o);const I=new InstancedMesh(o.geometry,m,1);I.frustumCulled=false;if(m===f.set.solid)w.add(I)}w.add(f.ring);await renderer.compileAsync(w,cam);const rt=new WebGLRenderTarget(4,4),each=[...w.children];for(const o of each){w.children=[o];renderer.setRenderTarget(rt);renderer.render(w,cam);renderer.setRenderTarget(null);await drain();await pause()}rt.dispose();f.g.add(f.ring)}
+      if(house.length){const warmed=new Set();sheet=canvasMap(walls(said),true);renderer.initTexture(sheet);facade();await pause();const top=await build('roof');roofG=new Group();{const u={...house[0].u,uMap:{value:sheet},uLit:{value:1}};for(const k in top.b)roofG.add(new Mesh(unpack(top.b[k]),new ShaderMaterial({vertexShader:roomVert,fragmentShader:roomFrag,side:DoubleSide,defines:{[k.toUpperCase()]:1},uniforms:{...u,uFl:{value:new Vector4(0,0,0,1e6)}}})))}roofG.traverse(o=>{o.layers.set(3);o.frustumCulled=false});scene.add(roofG);
+        for(let i=0;i<house.length;i++){const P=await build(house[i].id);await pause();const f=raise(P,i);stand();f.g.visible=false;
+          // every new kind of shader once, on a small copy, so the first visit to a room is as smooth as the next
+          const w=new Scene();f.g.traverse(o=>{if(!o.isMesh)return;const k=[Object.keys(o.material.defines||{}),o.isInstancedMesh,o.material.type,o.material.blendDst].join();if(warmed.has(k))return;warmed.add(k);const q=o.isInstancedMesh?new InstancedMesh(o.geometry,o.material,1):new Mesh(o.geometry,o.material);if(o.isInstancedMesh)q.setColorAt(0,new Vector3(1,1,1));q.frustumCulled=false;w.add(q)});
+          if(w.children.length){await renderer.compileAsync(w,cam);const rt=new WebGLRenderTarget(4,4),each=[...w.children];for(const o of each){w.children=[o];renderer.setRenderTarget(rt);renderer.render(w,cam);renderer.setRenderTarget(null);await drain();await pause()}rt.dispose()}
           await api.touch({g:f.g,fl:new Group()},pause);onfloor?.(i)}}
       for(const n of order.slice(1)){const P=await build(n);await pause();const s=settle(P,n==='beyond'?MORNING:0);await pause();await api.touch(s,pause)}yard?.terminate();await pause();if(page==='home'){const one=spots[0],m=settle(one.P,MORNING,geos(one));await pause();await api.touch(m,pause)}api.full=true},
-    // where the floors stand: {y, top, low} in metres, one number a floor. floors() gives the middle of each shirt once its room is there
-    stand,floors:()=>house.map(f=>f.ready&&f.P.me),
+    // where the floors stand: {y, top, low} in metres, one number a floor
+    stand,
     // the writing on the walls in another language
-    say(w){said=w;if(sheet){sheet.image=walls(w);sheet.needsUpdate=true}},
+    say(w){said=w;if(sheet){sheet.image=walls(w);sheet.needsUpdate=true}for(const f of house)if(f.view)f.view.key=''},
     // send a new place to the graphics card before it is needed
     async touch(s,pause){const rt=new WebGLRenderTarget(4,4),list=[];s.g.traverse(m=>m.isMesh&&list.push(m));s.fl.traverse(m=>m.isMesh&&list.push(m));const solo=new Scene(),t=new Mesh(list[0].geometry,mats.solid);t.frustumCulled=false;solo.add(t);let c=0;for(const m of list){t.geometry=m.geometry;renderer.setRenderTarget(rt);renderer.render(solo,cam);renderer.setRenderTarget(null);if(m.geometry.attributes.position.count>8000||++c%12===0){await drain();await pause()}}rt.dispose();await drain()},
     resize(w,h,ratio){W=w;H=h;dpr=ratio;renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);const k=Math.min(.42,560/Math.max(W,H)/1);mirror.setSize(Math.max(2,Math.round(W*k)),Math.max(2,Math.round(H*k)));sk=Math.min(1,(still?1100:620)/Math.max(W,H*.7));sky.width=Math.max(2,Math.round(W*sk));sky.height=Math.max(2,Math.round(H*sk));sg&&sg.viewport(0,0,sky.width,sky.height)},

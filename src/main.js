@@ -54,7 +54,7 @@ function layout(force){
   if(site){const{s0,s1}=site;put(mix(.3*H,s0,.5),lay.rise);put(s0,{...lift.cam(s0),t:.055,gap:30,r:150,lock:1,up:1});put(s1,{...lift.cam(s1),t:.12,gap:32,lock:1});put(s1+.42*H,{...S.out[0],lock:0});put(s1+.78*H,S.out[1])}
   for(const s of stops){s.top=down(s.sheet);s.bottom=s.top+s.sheet.offsetHeight;s.full=s.sheet.offsetWidth>=W-4;const[a,b,via]=S[s.cam],A=s.top-(wide?.62:.96)*H;if(via)put(mix(keys.at(-1).s,A,.55),via);put(A,a);put(Math.max(s.bottom-(wide?.62:.80)*H,s.top),b)}
   const max=root.scrollHeight-H;foot=down(write);put(foot-H*(wide?.9:1.02),S.end[0]);put(max,S.end[1]);
-  if(world){size();if(site)world.stand(site.stand)}if(lift)lift.paper(!!site);
+  if(world){size();if(site)world.stand(site.stand)}
   marks=$$('.nav ul a:not(.short)').map(a=>({y:target($(a.hash))-.18*H,a}));
   const m=nav.getBoundingClientRect(),c=marks.map(k=>{const r=k.a.getBoundingClientRect();return r.left+r.width/2-m.left});const room=W<960?$('.lang').getBoundingClientRect().left-m.left-6:m.width;bar={w:room,x:W>=960&&c[0]>0?c:null,max};
   if(bar.x){nav.style.setProperty('--from',c[0]+'px');nav.style.setProperty('--len',c.at(-1)-c[0]+'px')}else{nav.style.setProperty('--from','14px');nav.style.setProperty('--len',room-28+'px')}
@@ -72,7 +72,7 @@ const target=n=>{const floor=site&&lift.target(n);if(floor||floor===0)return cla
 
 let first=[],fold=0;
 /* once the 3D picture stops, nothing it moved may stay half way */
-function rested(){lift?.all();for(const s of stops)s.sheet.style.transform='';h1.style.transform=h1.style.opacity=''}
+function rested(){for(const s of stops)s.sheet.style.transform='';h1.style.transform=h1.style.opacity=''}
 function pace(ms){first.push(ms);if(first.length<10)return;const stuck=first.sort((a,b)=>a-b)[4]>60;first=[];if(!stuck){first=null;return}if(rung<4){rung=4;size();return}
   first=null;rest=true;rung=1;rested();layout(true);still();addEventListener('scroll',still,{passive:true})}
 let sy=scrollY,snap=true,prev=0,px=0,mx=0,born=0,slow=0,beat=16,tick=99,since=0,hold=900,count=0,shown=null,busy=false;
@@ -87,7 +87,7 @@ const ease=k=>1-(1-k)**4;
 function frame(now){
   if(rest)return;requestAnimationFrame(frame);if(document.hidden){prev=now;return}const raw=now-prev,dt=Math.min(raw,Math.max(50,beat*1.5))/1000||.016;prev=now;beat+=(Math.min(raw,200)-beat)*.1;
   if(snap){sy=scrollY;snap=false}else{sy+=(scrollY-sy)*(1-Math.exp(-dt*8));if(Math.abs(scrollY-sy)<.3)sy=scrollY}
-  sheets(scrollY);tab(sy);if(site)lift.buttons(scrollY,scrollY>site.s0+.4*H&&scrollY<site.s1+.5*H);
+  sheets(scrollY);tab(sy);const floor=site?lift.buttons(scrollY,scrollY>site.s0+.4*H&&scrollY<site.s1+.5*H):-1;
   if(first&&now-born>900)pace(Math.min(raw,1000));if(rest)return;
   /* sharpness gives way to smoothness: fewer pixels when frames come later than this screen can show them (tick is its best pace), and a longer wait before each new try at more.
      Resizing empties the canvas, so it happens before the frame is drawn */
@@ -95,7 +95,7 @@ function frame(now){
   count++;const lid=stops.find(q=>q.full&&q.top<=scrollY&&q.bottom>=scrollY+H);if((lid||fold>=1)&&!snap&&count%30)return;
   const here=at(scrollY),l=here.lock,o=l>=1?here:at(mix(sy,scrollY,l)),free=1-o.lock;if(tall)o.hy+=gap(sy)*free;px+=((fine.matches?mx:0)-px)*(1-Math.exp(-dt*3));
   // the pointer looks around the street, and into a room without moving its front
-  o.x+=px*.5;o.yaw-=px*.012*free;if(site)o.cx+=px*.5*o.lock/(site.v*-W);o.cover=!!site?.cover;if(site)o.fill=lift.flood(dt,scrollY,world.floors());
+  o.x+=px*.5;o.yaw-=px*.012*free;if(site)o.cx+=px*.5*o.lock/(site.v*-W);o.cover=!!site?.cover;if(site){o.on=lift.reached(scrollY);o.here=scrollY<site.s1+.5*H?floor:-1}
   fold=clamp(fold+(short.is()?1:-1)*dt/.42);if(fold>0)o.r*=1-ease(fold);
   /* the opening: the road first, the city rises along it, and the tanker pulls out past you */
   const age=(now-born)/1000;if(age<4.6){const g=ease(clamp((age-.1)/3.1)),k=ease(clamp((age-.9)/3.4));o.r*=mix(g,1,o.lock);o.gap=mix(Math.min(o.gap,-9),o.gap,k);o.d-=5*(1-ease(clamp(age/4.4)))*free}
@@ -115,7 +115,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 // an older entry may carry the address of the other language
 addEventListener('popstate',()=>{const own=$('.lang [aria-current]').pathname;if(location.pathname!==own)history.replaceState(history.state,'',own+location.hash);if(short.sync())return;go(spot()||$('#top'),false)});
 const calmCopy=address(()=>say.copy),short=brief(on=>{if(on)menu(false);if(quiet())fold=0});videos();
-languages(()=>{lift?.settle();calmCopy()},w=>{say=w;speak(w);world?.say(w.wall);last=-2;layout(true);tab(scrollY)});
+languages(calmCopy,w=>{say=w;speak(w);world?.say(w.wall);last=-2;layout(true);tab(scrollY)});
 
 layout(true);tab(scrollY);short.sync();addEventListener('scroll',()=>{if(!world||rest)tab(scrollY)},{passive:true});new ResizeObserver(()=>layout(true)).observe($('main'));
 /* without a 3D picture the rooms are shown as pictures and the page scrolls as it is */

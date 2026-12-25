@@ -179,8 +179,8 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
 .lift h3{font-size:clamp(1.6rem,2.35vw,2.4rem);line-height:1.04;letter-spacing:-.024em}
 .roof{background:var(--ink);color:#fff;--focus:#fff}
 .invite{margin-top:.7em;font-size:1.1875rem;max-width:30ch;font-weight:500}
-.fl{position:relative}
-:is(.fl,.wet){background:var(--bg);color:var(--on);--focus:var(--on)}
+.fl{position:relative;background:var(--ink);color:#fff;--focus:#fff}
+.fl+.fl .t{border-top:1px solid #ffffff1f}
 .t{display:grid;align-content:center;gap:12px}
 .t>p{max-width:38ch;font-size:clamp(1.0625rem,1.2vw,1.1875rem);line-height:1.45}.t>p b{font-weight:800}
 .room{display:block;width:100%;height:100%;object-fit:cover}
@@ -190,24 +190,26 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
 .opts button{border:0;border-radius:14px;background:#fff;color:var(--ink);font-weight:650;line-height:1.25;text-align:left;min-height:46px;padding:10px 16px;cursor:pointer;transition:transform .16s var(--out),background-color .16s,color .16s}
 .opts button:active{transform:scale(.97)}
 .opts.code button{font:600 .9rem/1.35 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
-.opts [aria-pressed=true]{background:var(--ink);color:#fff}
+.opts [aria-pressed=true]{background:#3b404c;color:#fff}.opts .right[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
 /* room for the tick on every answer, so the right one does not grow when it gets it */
-.opts [data-pick]{position:relative;padding-right:36px}.opts .right::after{content:"";position:absolute;right:13px;top:50%;width:15px;height:8px;border:solid #7be3a1;border-width:0 0 3px 3px;transform:translateY(-75%) rotate(-45deg)}
+.opts [data-pick]{position:relative;padding-right:36px}.opts .right::after{content:"";position:absolute;right:13px;top:50%;width:15px;height:8px;border:solid var(--ink);border-width:0 0 3px 3px;transform:translateY(-75%) rotate(-45deg)}
 .opts button:disabled{cursor:default;background:#ffffffd9}
 /* every answer lies unseen under the one that shows, so the place is as tall as the longest and the page never moves */
 .said{display:grid;margin-top:10px;line-height:1.45;font-weight:550;max-width:40ch}.said>*{grid-area:1/1}.said>[aria-hidden]{visibility:hidden}
 @media (hover:hover) and (pointer:fine){.opts button:not(:disabled,[aria-pressed=true]):hover{background:#e6e8ee}}
-/* before the colour arrives the page beside the room is paper */
-.dry{background:#fff;color:var(--ink);--focus:var(--ink)}.dry>.t .opts button:not([aria-pressed=true]){box-shadow:inset 0 0 0 1.5px var(--ink)}
-.wet{position:absolute;inset:0;pointer-events:none}
+/* the words of a floor rise one after another the first time it comes up */
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}@keyframes tilt{from{opacity:0;transform:translateY(44px) rotate(1.6deg)}}@keyframes slide{from{opacity:0;transform:translateX(-26px)}}
+.live .fl:not(.met) :is(.t,.opts)>*{opacity:0}
+.live .fl.met :is(.t,.opts)>*{animation:rise .7s var(--out) calc(var(--i,0)*55ms) backwards}.live .fl.met .t>h3{animation-name:tilt;transform-origin:0 100%}.live .fl.met .opts>*{animation-name:slide}
+.t>:nth-child(2){--i:1}.t>:nth-child(3){--i:2}.t>:nth-child(4){--i:3}.opts>:nth-child(1){--i:4}.opts>:nth-child(2){--i:5}.opts>:nth-child(3){--i:6}.opts>:nth-child(4){--i:7}
 
 /* the floors, one button each, and a small Imam beside the one on screen */
-.floors{position:fixed;z-index:5;border-radius:14px;box-shadow:0 0 0 3px var(--bar);left:calc(36.5vw - 22px);top:52%;width:44px;display:grid;grid-auto-rows:44px;transform:translateY(-50%);visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+.floors{position:fixed;z-index:5;border-radius:14px;box-shadow:0 0 0 1px #ffffff2e;left:calc(36.5vw - 22px);top:52%;width:44px;display:grid;grid-auto-rows:44px;transform:translateY(-50%);visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
 .floors.on{visibility:visible;opacity:1;transition:opacity .2s}
-.floors a{display:grid;place-items:center;background:var(--bg);color:var(--on);text-decoration:none;font-weight:750;font-stretch:112%;--focus:#fff}
+.floors a{display:grid;place-items:center;background:#1d2027;color:#c6c9d1;transition:background-color .25s,color .25s;text-decoration:none;font-weight:750;font-stretch:112%;--focus:#fff}
 .floors a:first-child{border-radius:14px 14px 0 0}.floors a:last-of-type{border-radius:0 0 14px 14px}
-.floors a[aria-current]{font-size:1.35rem;font-weight:850}
-.floors a:focus-visible{outline-offset:-5px;outline-color:var(--on)}
+.floors a[aria-current]{font-size:1.35rem;font-weight:850;background:#fff;color:var(--ink)}
+.floors a:focus-visible{outline-offset:-5px;outline-color:currentColor}
 .floors img{position:absolute;left:-5px;top:-10px;width:54px;height:54px;pointer-events:none;transform:translateY(calc(var(--at,0)*44px));transition:transform .45s var(--out)}
 html:not(.live) .floors{display:none}
 
@@ -215,7 +217,7 @@ html:not(.live) .floors{display:none}
 @media (min-width:960px){
   .live .lift{width:36.5vw;margin-top:115svh}
   .live .roof{min-height:30svh;display:flex;flex-direction:column;justify-content:flex-end;padding:40px clamp(20px,2.6vw,44px) 30px var(--edge)}
-  .live :is(.fl,.wet){display:grid;padding:26px clamp(34px,2.9vw,48px) 26px var(--edge)}
+  .live .fl{display:grid;padding:26px clamp(34px,2.9vw,48px) 26px var(--edge)}
   .live .fl{min-height:calc(var(--m)*(var(--tall) + .45))}
   .live .room{display:none}
   /* a picture of each room, where the ride is not possible or not wanted */
@@ -282,12 +284,12 @@ footer p{max-width:68ch;font-size:.9375rem}
   .lang{margin-left:auto;margin-bottom:3px}.mailto{margin-left:6px}
   .lift h2{font-size:clamp(2.6rem,13vw,4.4rem)}.lift h3{font-size:clamp(1.55rem,7vw,2.3rem)}
   .roof{padding:26px 22px 22px}.invite{font-size:1.0625rem;margin-top:.5em}
-  .t{align-content:start;gap:9px;background:var(--bg);padding:20px 22px 30px}.t>p{font-size:1.0625rem;max-width:46ch}.dry>.t{background:#fff}
-  .live .lift{--m:min(21.27vw,27lvh);margin-top:115svh}.live .fl,.live .wet{padding-top:calc(var(--m)*min(var(--tall),4.9));background:none}.live .room{display:none}
+  .t{align-content:start;gap:9px;background:var(--ink);padding:20px 22px 30px}.t>p{font-size:1.0625rem;max-width:46ch}
+  .live .lift{--m:min(21.27vw,27lvh);margin-top:115svh}.live .fl{padding-top:calc(var(--m)*min(var(--tall),4.9));background:none}.live .room{display:none}
   .opts button{min-height:48px}
   html:not(.live) .lift{margin-top:88svh}html:not(.live) .room{height:auto}
   .floors{left:10px;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);width:auto;transform:none;display:flex}
-  .floors a{flex:1;height:42px;transition:flex .35s var(--out)}.floors a:first-child{border-radius:14px 0 0 14px}.floors a:last-of-type{border-radius:0 14px 14px 0}.floors a[aria-current]{flex:2}.floors img{display:none}
+  .floors a{flex:1;height:42px;transition:flex .35s var(--out),background-color .25s}.floors a:first-child{border-radius:14px 0 0 14px}.floors a:last-of-type{border-radius:0 14px 14px 0}.floors a[aria-current]{flex:2}.floors img{display:none}
   .people{grid-template-columns:1fr;gap:26px}
   .page{grid-template-columns:1fr;gap:26px;padding:22px 22px 40px}.who{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center}.who img{width:84px;height:84px}.page h2{margin:0;font-size:1.6rem}.who>:is(p,.go){grid-column:1/-1}
   .roles li,.what dl div{grid-template-columns:1fr}.systems{grid-template-columns:1fr}

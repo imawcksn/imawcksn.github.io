@@ -9,6 +9,8 @@ export class Bag{
   constructor(){this.b={};this.P=[1e6,0,0,-1e6]}
   // where the next pieces stand: z of the object, its place in the queue (0..1), its foot, and the camera z at which it leaves again
   rise(z,j=0,y=0,out=-1e6){this.P=[z,j,y,out];return this}
+  // the same four numbers for a room: the point a piece moves around, how it moves (see roomVert) and its own rhythm, 0 to 1
+  pin(x=0,y=0,z=0,kind=0,beat=0){this.P=[x*256,y*.25,z*8,(kind+beat*.99)*256];return this}
   add(mat,geo,M,color,o={}){
     const g=geo,P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv?.array,k=P.length/3;
     const t=this.b[mat]??=slot();room(t,k);t.base=t.n;faces(t,g.index?g.index.array:Uint32Array.from({length:k},(_,i)=>i));const c=typeof color==='string'?hex(color):color,{ao=1,seed=0,z=0,w=0}=o;const m=M?M.elements:ID;
