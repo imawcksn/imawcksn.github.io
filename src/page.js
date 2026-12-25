@@ -12,15 +12,15 @@ export function languages(before,after){
         // hold the line nearest to the middle of the screen still
         let hold=null,best=1e9;for(const n of mine){if(!n.closest('main'))continue;const r=n.getBoundingClientRect();if(!r.height)continue;const d=Math.abs(r.top-innerHeight*.45);if(d<best){best=d;hold=n}}const y=hold?.getBoundingClientRect().top;
         mine.forEach((n,i)=>{n.textContent=theirs[i].textContent});A.forEach((n,i)=>{for(const k of n.dataset.a.split(' '))n.setAttribute(k,B[i].getAttribute(k))});$('#words').textContent=$('#words',doc).textContent;
-        document.title=doc.title;root.lang=a.lang;$$('.lang a').forEach(q=>q===a?q.setAttribute('aria-current','true'):q.removeAttribute('aria-current'));history.replaceState(history.state,'',a.pathname+location.hash);
+        document.title=doc.title;root.lang=a.lang;$$('.lang a').forEach(q=>q===a?q.setAttribute('aria-current','true'):q.removeAttribute('aria-current'));if(document.activeElement===a&&!a.getClientRects().length)$('.lang a:not([aria-current])').focus({preventScroll:true});history.replaceState(history.state,'',a.pathname+location.hash);
         after(words());if(hold&&best<innerHeight)scrollBy(0,hold.getBoundingClientRect().top-y)}
       catch{location.href=a.pathname+location.hash}})}}
 
 /* a video takes the place of its picture. YouTube hears nothing before the click */
-export function videos(){for(const a of $$('a.video'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(a.previousElementSibling){a.previousElementSibling.focus();return}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+a.dataset.embed+'autoplay=1';f.title=$('b',a).textContent;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';$('.pic',a).hidden=true;a.before(f);f.focus()})}
+export function videos(open){for(const a of $$('a.video'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(a.previousElementSibling){a.previousElementSibling.focus();return}const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+a.dataset.embed+'autoplay=1';f.title=$('b',a).textContent;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';$('.pic',a).hidden=true;a.before(f);f.focus();open()})}
 
 export function address(say){const copy=$('[data-copy]'),label=$('[data-copy-label]');let back=0,home='';label.setAttribute('aria-live','polite');
-  copy.onclick=async()=>{const w=say();if(!back)home=label.textContent;try{await navigator.clipboard.writeText($('.address').textContent);label.textContent=w.done;copy.classList.add('copied')}catch{const r=document.createRange();r.selectNodeContents($('.address'));getSelection().removeAllRanges();getSelection().addRange(r);label.textContent=w.manual}
+  copy.onclick=async()=>{const w=say();if(!back)home=label.textContent;try{await navigator.clipboard.writeText($('.address').textContent);label.textContent=w.done;copy.classList.add('copied');dispatchEvent(new CustomEvent('scene',{detail:{type:'copy'}}))}catch{const r=document.createRange();r.selectNodeContents($('.address'));getSelection().removeAllRanges();getSelection().addRange(r);label.textContent=w.manual}
     clearTimeout(back);back=setTimeout(()=>{back=0;label.textContent=home;copy.classList.remove('copied')},1900)};
   return()=>{clearTimeout(back);back=0;copy.classList.remove('copied')}}
 

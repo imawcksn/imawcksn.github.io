@@ -7,7 +7,9 @@ const reads=(spots,f)=>spots.reduce((a,l)=>a+Math.min(5,f(l)),0)/spots.length,LI
 export function tones(nav){
   let words=[],over=[],walls=[],most=true,wide=0,band=0,cut='',under=null;const at=e=>{let x=0,y=0,w=e.offsetWidth,h=e.offsetHeight;while(e){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x0:x,x1:x+w,top:y,bottom:y+h}};
   return{
-    measure(w){words=[...nav.querySelectorAll('.where,ul a,.lang a:not([aria-current])')].flatMap(el=>{const r=el.getBoundingClientRect();if(!r.width||w<960&&el.closest('ul')){el.classList.remove('light');return[]}return[{el,left:r.left,x0:r.left+8,x1:r.right-8,y:(r.top+r.bottom)/2,light:el.classList.contains('light'),cut:''}]});
+    measure(w){words=[...nav.querySelectorAll('.where,.hear,ul a,.lang a:not([aria-current])')].flatMap(el=>{const r=el.getBoundingClientRect();if(!r.width||w<960&&el.closest('ul')){el.classList.remove('light');return[]}
+        // the icon cannot be cut in two colours like a word, so only what lies behind its middle counts
+        const i=el.matches('.hear')?r.width/2:8;return[{el,left:r.left,x0:r.left+i,x1:r.right-i,y:(r.top+r.bottom)/2,light:el.classList.contains('light'),cut:''}]});
       wide=document.documentElement.clientWidth;band=parseFloat(getComputedStyle(nav,'::before').height);under=null;cut='';
       // in the order they are stacked: what comes later lies on top
       over=[...document.querySelectorAll('.roof,.fl,.t,.hello,.sheet,.write,footer')].flatMap(el=>{const k=getComputedStyle(el),c=k.backgroundColor,v=c.match(/[\d.]+/g).map(Number);return v[3]===0?[]:[{...at(el),c,r:parseFloat(k.borderTopLeftRadius)||0,l:lum(...v)}]});

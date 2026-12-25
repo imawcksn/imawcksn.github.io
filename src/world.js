@@ -97,6 +97,11 @@ export function createWorld({canvas,sky,still=false,check=false,onsky,page='home
     // our side passes the camera on the left; every other one then moves over, a bike in each gap between two cars, all at one speed
     for(let i=0;i<16;i++){const z=i*16.25+r();flow.push({k:[0,1,2,3,0,1,3,2][i%8],x:-8.25,to:i%2?-4.75:-8.25,z,v:4.6,dir:-1});if(i%3)flow.push({k:i%4===1?5:4,x:-6.5,to:i%2?-6.5:-3.05,z:z+8,v:4.6,dir:-1})}
     lane(9.8,3,7.2,[6],1);for(const x of[13.25,16.75,20.25])lane(x,8,5+x*.12,[0,1,2,3,0],1);lane(15,5,8.6,[4,5],1);lane(18.6,5,8.2,[4,4,5],1)}
+  // a tap on the tanker or on a bus: it answers with its horn, and its lights blink along, so it can be seen without sound too
+  let clock=0,horn=-9,toot=-9,tooted=null;const HORN=u=>u>0&&u<.17||u>.25&&u<.65?1:0,TOOT=u=>u>0&&u<1.3&&(u>.88||(u%.125)<.08)?1:0;
+  const under=(px,py,x,z,w,h,a,b)=>{let x0=9,x1=-9,y0=9,y1=-9;for(let i=0;i<8;i++){v3.set(x+(i&1?w:-w),i&2?h:.2,z+(i&4?a:b)).project(cam);if(v3.z>1||v3.z<-1)return false;x0=Math.min(x0,v3.x);x1=Math.max(x1,v3.x);y0=Math.min(y0,v3.y);y1=Math.max(y1,v3.y)}return px>x0&&px<x1&&py>y0&&py<y1};
+  function tap(cx,cy,look){const px=cx/innerWidth*2-1,py=1-cy/canvas.clientHeight*2,T=leads[0];if(st.lock>.02||blind)return null;if(T.g.visible&&under(px,py,T.g.position.x,T.z,1.35,3.5,-5,4)){if(!look)horn=clock;return'honk'}
+    if(page!=='home'||-st.d<=-190&&-st.d>-932)return null;const base=-st.d<-932?MORNING:0;for(const f of flow){if(f.k!==6)continue;const z=(f.dir<0?30-mod(f.z+f.v*clock,260):-230+mod(f.z+f.v*clock,260))+base,near=-st.d-z;if(near>4&&near<70&&under(px,py,f.x,z,1.25,3.2,-6,6)){if(!look){toot=clock;tooted=f}return'telolet'}}return null}
   // lanes keep one speed, so nobody drives through anybody
   {const by={};for(const f of flow){const k=Math.round(f.x*2);f.v=by[k]??=f.v}}
   const inst=kinds.map((g,i)=>{const n=flow.filter(f=>f.k===i).length;return g.children.filter(m=>m.isMesh).map(m=>{const I=new InstancedMesh(m.geometry,m.material,Math.max(1,n));I.frustumCulled=false;I.instanceMatrix.setUsage(DynamicDrawUsage);scene.add(I);return I})});
@@ -120,19 +125,19 @@ export function createWorld({canvas,sky,still=false,check=false,onsky,page='home
   const how=(on,k,t)=>on==='lamp'?L.lamp:on==='blink'?(mod(t*.55+k,1)>.55?.35+.65*L.eve:0):1;
   const shine=(g,x,y,z,ry,a,back)=>{const c=Math.cos(ry),s=Math.sin(ry);for(const q of g.userData.lights){const front=q[2]<0,dz=z+(-s*q[0]+c*q[2]);const facing=back?front:!front;glow(x+c*q[0]+s*q[2],y+q[1],dz,q[3],q[4],q[5],q[6]*(facing?1.35:.55),a*(facing?.95:.30))}};
   function step(time,dt){
-    const cz=-st.d,base=cz<-932?MORNING:0;ng=0;reach=st.r;
+    const cz=-st.d,base=cz<-932?MORNING:0;ng=0;clock=time;reach=st.r;
     blind=office(time,dt);for(const s of spots){const on=!blind&&cz<s.z0+reach+30&&cz>s.z1-24;s.g.visible=on;s.fl.visible=!blind&&cz<s.z0+700&&cz>s.z1-40;if(!on)continue;
       for(const q of s.P.glows){const z=(q.z??q.p[2])+s.dz,k=ss(.55,1,(reach-(cz-z))/34);if(k<=0||cz<q.p[2]+s.dz-1)continue;glow(q.p[0],q.p[1],q.p[2]+s.dz,...q.c,q.s,q.a*k*how(q.on,q.k||0,time))}
       for(const q of s.folk){const z=q.position.z+s.dz,near=cz-z;q.visible=near>-4&&near<Math.min(64,reach-22);if(!q.visible&&!q.userData.walk)continue;if(q.userData.walk){q.position.z=16-mod(16-(q.userData.z+q.userData.walk*time),128)}live(q,time)}}
     // the one in front
     leads.forEach((l,i)=>{const again=i===0&&cz<-935,z=again?cz-st.gap:Math.min(l.z0,Math.max(l.z1,cz-st.gap)),x=again?-1.25:l.x(z),e=.6,ry=again?0:Math.atan2(-(l.x(z-e)-l.x(z+e)),2*e);let y=0;const sea=i===0&&!again?ss(-351,-357,z)*(1-ss(-486,-492,z)):0;y=1.62*sea;l.g.visible=again||!blind&&cz-z<reach-20&&cz>z-9&&cz>-935;if(!l.g.visible){l.z=z;return}
       const afloat=i===0&&z<-364&&z>-478?1:0;l.g.position.set(x,y+(afloat?.05*Math.sin(time*.9):0)+.004*Math.sin(time*31),z);l.g.rotation.set(afloat*.006*Math.sin(time*.7),ry,i===3?-(l.x(z-1)-l.x(z+1))*.12:0);l.moved=(l.moved||0)+(afloat?0:l.z-z);l.z=z;for(const w of l.g.userData.spin||[])w.rotation.x=-(l.moved/l.g.userData.r);
-      shine(l.g,x,y,z,ry,.35+.65*L.lamp,ry>1.6)});
+      shine(l.g,x,y,z,ry,.35+.65*L.lamp+(i===0?2.2*HORN(time-horn):0),ry>1.6)});
     const T=leads[0];{const z=Math.min(-368.6,Math.max(-474,T.z)),y=.05*Math.sin(time*.9);boat.visible=cz<-200&&cz>-480;const v=Math.abs(z-boat.position.z)/Math.max(dt,.001);wakeA.value+=((z>-370?0:.72+.5*Math.min(1,v/9))-wakeA.value)*(still?1:1-Math.exp(-dt*(v>1?2.5:.7)));boat.position.set(0,y,z);boat.rotation.x=.006*Math.sin(time*.7);if(boat.visible)shine(boat,0,y,z,0,1)}
     // Rasuna Said, evening and morning
     const road=!blind&&page==='home'&&(cz>-190||base);for(const g of trains)g.visible=!!road;birds.visible=!!road&&L.day>.2;birds.position.set(6,42,cz-120);
     if(road){trains.forEach((g,i)=>{const d=i?1:-1,z=d<0?190-mod(time*17+170,620):-430+mod(time*15+120,620);g.position.set(6+d*2.15,9.75,z+base);g.rotation.y=i?Math.PI:0;g.visible=!(z<-150&&cz<-96&&!base)&&!(cz<-128&&!base);if(g.visible)shine(g,g.position.x,9.75,g.position.z,g.rotation.y,.9,i)});
-      const n=kinds.map(()=>0);for(const f of flow){const z=(f.dir<0?30-mod(f.z+f.v*time,260):-230+mod(f.z+f.v*time,260))+base,near=cz-z;if(near<-6||near>Math.min(178,reach-18))continue;let x=f.x,ry=f.dir>0?Math.PI:0;if(f.to!==undefined&&f.to!==f.x){x+=(f.to-f.x)*ss(11,31,near);const u=(near-11)/20;if(u>0&&u<1)ry=-(f.to-f.x)*6*u*(1-u)/20}m4.makeRotationY(ry).setPosition(x,0,z);for(const I of inst[f.k])I.setMatrixAt(n[f.k],m4);n[f.k]++;shine(kinds[f.k],x,0,z,ry,(.30+.70*L.lamp)*(1-ss(110,178,near)),f.dir>0)}
+      const n=kinds.map(()=>0);for(const f of flow){const z=(f.dir<0?30-mod(f.z+f.v*time,260):-230+mod(f.z+f.v*time,260))+base,near=cz-z;if(near<-6||near>Math.min(178,reach-18))continue;let x=f.x,ry=f.dir>0?Math.PI:0;if(f.to!==undefined&&f.to!==f.x){x+=(f.to-f.x)*ss(11,31,near);const u=(near-11)/20;if(u>0&&u<1)ry=-(f.to-f.x)*6*u*(1-u)/20}m4.makeRotationY(ry).setPosition(x,0,z);for(const I of inst[f.k])I.setMatrixAt(n[f.k],m4);n[f.k]++;shine(kinds[f.k],x,0,z,ry,(.30+.70*L.lamp+(f===tooted?2.2*TOOT(time-toot):0))*(1-ss(110,178,near)),f.dir>0)}
       inst.forEach((a,i)=>a.forEach(I=>{I.count=n[i];I.visible=n[i]>0;I.instanceMatrix.needsUpdate=true}))}else inst.forEach(a=>a.forEach(I=>I.visible=false));
     // workshop
     const shop=cz<-150&&cz>-292;sparks.visible=shop&&reach>cz+262;const we=spots.find(s=>s.P.weld)?.P.weld;if(we)sparks.position.set(...we);
@@ -165,7 +170,7 @@ export function createWorld({canvas,sky,still=false,check=false,onsky,page='home
     if(now){g.readPixels(0,Y,w,rows,g.RGBA,g.UNSIGNED_BYTE,px);read();return}
     if(due){if(g.clientWaitSync(due.f,0,0)===g.TIMEOUT_EXPIRED)return;g.deleteSync(due.f);due=null;g.bindBuffer(g.PIXEL_PACK_BUFFER,pack);g.getBufferSubData(g.PIXEL_PACK_BUFFER,0,px);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);read()}
     else if(frameN%6===0){pack??=g.createBuffer();g.bindBuffer(g.PIXEL_PACK_BUFFER,pack);g.bufferData(g.PIXEL_PACK_BUFFER,n,g.STREAM_READ);g.readPixels(0,Y,w,rows,g.RGBA,g.UNSIGNED_BYTE,0);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);due={f:g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0)}}}
-  const api={state:st,spots,drain,tris:0,heed,
+  const api={state:st,tap,spots,drain,tris:0,heed,
     seen:(x0,x1)=>row[0]<0?[]:row.subarray(Math.max(0,Math.floor(x0/W*row.length)),Math.ceil(x1/W*row.length)),
     ready:(async()=>{const up=skyReady().then(()=>onsky?.());// every program once, on a real shape: compiled side by side, then drawn one at a time, so nothing is left to do once things move
       const warm=new Scene(),had=new Set(),want=(m,g,kind)=>{const k=m.uuid+kind;if(had.has(k))return;had.add(k);const o=kind==='i'?new InstancedMesh(g,m,1):kind==='p'?new Points(g,m):new Mesh(g,m);o.frustumCulled=false;warm.add(o)};

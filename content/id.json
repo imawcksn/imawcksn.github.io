@@ -6,6 +6,8 @@
  "skip": "Langsung ke pekerjaan",
  "scene": "Perjalanan yang mengikuti halaman: jalan di Jakarta saat matahari terbenam dengan mobil tangki di depan, gedung kantor yang terbuka lantai demi lantai, pelabuhan, SPBU, gudang kargo, perbukitan dengan menara seluler, kedai kecil di Waru, lalu Jakarta lagi di pagi hari.",
  "ui": {
+  "sound": "Suara",
+  "done": "(selesai)",
   "menu": "Halaman",
   "stops": "Bagian",
   "language": "Bahasa",

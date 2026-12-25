@@ -24,6 +24,7 @@ npm run poster    # redraws the still pictures and the share image (needs Python
 - `src/places.js`, `rides.js`, `signs.js`, `people.js`: the road, the traffic, the signs and everyone in them
 - `src/world.js`, `glsl.js`, `light.js`: rendering, shaders and the time of day; `yard.js` builds shapes off the main thread
 - `src/main.js`: scrolling and the camera; `lift.js`: the building on the page; `tone.js`: the menu without a background, whose words turn light or dark with what is behind them; `page.js`: language, videos and the 30-second version; `demos.js`: the jobs and demos
+- `src/hear.js`: the Sound button. The page is silent until it is pressed; `sound.js`, fetched at that moment, makes every sound in the browser without recordings
 - `tools/`: checks and measurements, each explained in its first line. `node tools/check.mjs line` runs one part of the checks
 
 GitHub Pages serves the repository root from `main`.

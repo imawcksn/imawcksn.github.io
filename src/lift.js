@@ -17,6 +17,8 @@ export function building(){
   // the floor in the middle of the screen, or the one where a button was just pressed, until the page moves on
   F.forEach((q,i)=>q.el.addEventListener('click',e=>{if(e.target.closest('button')){held={i,s:scrollY};q.on||=1}}));
   function buttons(s,on){bar.classList.toggle('on',on);let k=0;F.forEach((q,i)=>{if(q.top<s+H*.5)k=i});if(held)Math.abs(s-held.s)<H*.12?k=held.i:held=null;if(k!==now){now=k;bar.style.setProperty('--at',k);links.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}return k}
+  // a room whose job is done keeps its mark filled, also when the visitor tries another answer afterwards
+  addEventListener('scene',({detail:d})=>{if(d.type==='done'){links[d.i].classList.add('done');links[d.i].querySelector('.mark .sr').hidden=false}});
   // the words of a floor come in once, when it does
   const eye=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){e.target.classList.add('met');eye.unobserve(e.target)}},{rootMargin:'0px 0px -12% 0px'});for(const q of F)eye.observe(q.el);
   // a floor is met with its room in the middle of the screen; on a phone the room starts under the two bars

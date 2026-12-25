@@ -22,6 +22,7 @@ const over=(q,h)=>[q.position.x+.1,q.position.y+(h??(q.userData.p.sit?1.22:1.62)
 // turn the head, and a little of the body, towards a point in the room
 function look(q,w,x,z,k=1){let a=Math.atan2(x-q.position.x,z-q.position.z)-q.rotation.y;a=cl(Math.atan2(S(a),Math.cos(a)),-1.25,1.25)*k;w.ny+=a*.78;w.by+=a*.16}
 
+const ROOMS=['users','demo','decide','guard','cleanup','watch','next'],tell=(type,o)=>dispatchEvent(new CustomEvent('scene',{detail:{type,...o}}));
 const ACTS={
   // needs become notes, and the notes become a tidy list
   users:{open(f){f.notes=swarm(f,15,dress(new PlaneGeometry(.44,.38),{w:.12},'note'),f.set.sign);for(let i=0;i<14;i++)tint(f.notes,i,CREAM[(i*3)%4]);tint(f.notes,14,YELLOW);f.said=bubble(f);
@@ -69,7 +70,7 @@ const ACTS={
       c.pose(me,SIT,w=>{if(win&&ja>.4){DO.cheer(w,c.time);return}DO.type(w,c.time);const s=frac(c.time/6);if(ja<1.4)look(me,w,1.6,-1.2,.8);else if(s<.3)look(me,w,s<.15?-2.6:2.4,-1.3,.6)})}},
   // the alarm goes until somebody finds what changed
   watch:{open(f){f.said=[bubble(f),bubble(f)]},
-    play(f,c){const{J,ja}=f,[me,a]=f.folk,fix=J===1,calm=f.k.calm=c.to(f.k.calm??0,fix?1:0,2.2),b=.5+.5*S(c.time*5.2);f.dim(0,(1-calm)*(.45+1.0*b*b));f.dim(1,.4+1.1*calm);show(f,c,calm>.995?'':Math.floor(c.time*14)+'|'+calm.toFixed(2),{calm:calm>.995?1:calm,t:c.time});f.said[0]('alert',1.55,1.92+.06*Math.abs(S(c.time*5.2)),-4.2,(1-calm)*(c.lit>.5?1:0)*span(f.r,4,5),c.time);f.said[1](fix?'check':'no',...over(me),J>=0&&ja<2.6?span(ja,.15,.4):0,c.time);
+    play(f,c){const{J,ja}=f,[me,a]=f.folk,fix=J===1,calm=f.k.calm=c.to(f.k.calm??0,fix?1:0,2.2),b=.5+.5*S(c.time*5.2),beat=Math.floor(c.time*5.2/6.2832-.25);if(beat!==f.beat){f.beat=beat;if(!fix&&c.lit>.6)tell('alarm')}f.dim(0,(1-calm)*(.45+1.0*b*b));f.dim(1,.4+1.1*calm);show(f,c,calm>.995?'':Math.floor(c.time*14)+'|'+calm.toFixed(2),{calm:calm>.995?1:calm,t:c.time});f.said[0]('alert',1.55,1.92+.06*Math.abs(S(c.time*5.2)),-4.2,(1-calm)*(c.lit>.5?1:0)*span(f.r,4,5),c.time);f.said[1](fix?'check':'no',...over(me),J>=0&&ja<2.6?span(ja,.15,.4):0,c.time);
       const u=frac(c.time/6.4);c.pose(me,null,w=>{if(fix&&ja>.5&&ja<3.4){DO.cheer(w,c.time);return}if(J>=0&&!fix&&ja<1.5){DO.no(w,c.time);return}if(fix||u>.62){look(me,w,a.position.x,a.position.z,.9);DO.talk(w,c.time)}else{DO.point(w,'c',0,2.15+.10*S(c.time*6));look(me,w,.9,-4.4,.9);w.ax=-.2;w.ae=-1.7;w.ai=.7}});
       c.pose(a,SIT,w=>{if(fix&&ja>.5&&ja<3.4){DO.clap(w,c.time);return}DO.type(w,c.time,.2);if(u>.62)look(a,w,me.position.x,me.position.z,.8);else if(u<.12)look(a,w,.9,-4.4,.7)})}},
   // a conversation
@@ -92,7 +93,7 @@ export function play(f,o){const{time,dt,still}=o,W=f.P.way,n=W.length-1,me=f.fol
   let a=(walk?Math.atan2(dx,dz):f.ry)-me.rotation.y;a=Math.atan2(S(a),Math.cos(a));me.rotation.y+=a*(still?1:1-Math.exp(-dt*(walk?11:7)));me.visible=inn||f.at>0||walk;const there=inn&&f.at===n;let inside=false;
   if(f.props.gloss_doora){f.door=to(f.door??0,(inn?f.at===0:me.visible&&f.at<2)?1:0,9);f.props.gloss_doora.position.z=-.47*f.door;f.props.gloss_doorb.position.z=.47*f.door}
   // the light: a small circle that walks in with him, then the whole room
-  if(o.on&&f.p<1)f.p=jump?1:Math.min(1,f.p+dt/2.3*(f.rush?3:1));const F=f.u.uFl.value,C=o.at;if(f.p>0&&f.p<1){const x=C[0]+p.x,y=C[1]+p.y+1.1,z=C[2]+p.z,k=span(f.p,.30,1),b=1.15*back(cl(f.p/.13));if(k>0)f.run+=Math.hypot(x-F.x,y-F.y,z-F.z);F.x=x;F.y=y;F.z=z;f.r=b+(k>0?f.run+(f.far-1.1)*(k<.5?2*k*k:1-(2-2*k)**2/2):0)}else f.r=f.p>=1?1e3:-1;F.w=f.r;
+  if(o.on&&f.p===0&&!jump)tell('light',{i:ROOMS.indexOf(f.id)});if(o.on&&f.p<1)f.p=jump?1:Math.min(1,f.p+dt/2.3*(f.rush?3:1));const F=f.u.uFl.value,C=o.at;if(f.p>0&&f.p<1){const x=C[0]+p.x,y=C[1]+p.y+1.1,z=C[2]+p.z,k=span(f.p,.30,1),b=1.15*back(cl(f.p/.13));if(k>0)f.run+=Math.hypot(x-F.x,y-F.y,z-F.z);F.x=x;F.y=y;F.z=z;f.r=b+(k>0?f.run+(f.far-1.1)*(k<.5?2*k*k:1-(2-2*k)**2/2):0)}else f.r=f.p>=1?1e3:-1;F.w=f.r;
   if(inside=there&&(f.p>=.72))f.t+=dt;
   f.lit=to(f.lit,o.here||f.p<1?1:.30,o.here?5:3);f.u.uLit.value=f.lit;f.wave=f.wave<0||f.wave>16?-99:f.wave+dt*8;f.u.uAct.value.w=f.p>0?(f.age=(f.age||0)+dt):0;f.u.uWave.value=f.wave;
   const c={...o,in:inside,lit:f.lit*cl(f.r/4),to,k:(n,b,v)=>f.k[n]=to(f.k[n]??0,b,v),glow:(x,y,z,col,s,q)=>o.glow(C[0]+x,C[1]+y,C[2]+z,...col,s,q*f.lit*cl(f.r/4)),lamp:(j,x,y,z)=>{const l=f.u.uLamp.value[j];l.x=C[0]+x;l.y=C[1]+y;l.z=C[2]+z},

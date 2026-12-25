@@ -2,6 +2,7 @@ import {start,speak} from './demos.js';
 import {building} from './lift.js';
 import {words,languages,videos,address,brief} from './page.js';
 import {tones} from './tone.js';
+import {hear} from './hear.js';
 const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k)},mix=(a,b,k)=>a+(b-a)*k;
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
@@ -59,7 +60,7 @@ function layout(force){
   const max=root.scrollHeight-H;foot=down(write);put(foot-H*(wide?.9:1.02),S.end[0]);put(max,S.end[1]);
   if(world){size();if(site)world.stand(site.stand)}
   marks=$$('.nav ul a:not(.short)').map(a=>({y:target($(a.hash))-.18*H,a}));
-  const m=nav.getBoundingClientRect(),c=marks.map(k=>{const r=k.a.getBoundingClientRect();return r.left+r.width/2-m.left});const room=W<960?$('.lang').getBoundingClientRect().left-m.left-6:m.width;bar={w:room,x:W>=960&&c[0]>0?c:null,max};
+  const m=nav.getBoundingClientRect(),c=marks.map(k=>{const r=k.a.getBoundingClientRect();return r.left+r.width/2-m.left});const room=W<960?($('.hear:not([hidden])')||$('.lang')).getBoundingClientRect().left-m.left-6:m.width;bar={w:room,x:W>=960&&c[0]>0?c:null,max};
   if(bar.x){nav.style.setProperty('--from',c[0]+'px');nav.style.setProperty('--len',c.at(-1)-c[0]+'px')}else{nav.style.setProperty('--from','14px');nav.style.setProperty('--len',room-28+'px')}
   last=-2;tone.measure(W);tone.update(scrollY,seen);
 }
@@ -105,9 +106,9 @@ function frame(now){
   fold=clamp(fold+(short.is()?1:-1)*dt/.42);if(fold>0)o.r*=1-ease(fold);
   /* the opening: the road first, the city rises along it, and the tanker pulls out past you */
   const age=(now-born)/1000;if(age<4.6){const g=ease(clamp((age-.1)/3.1)),k=ease(clamp((age-.9)/3.4));o.r*=mix(g,1,o.lock);o.gap=mix(Math.min(o.gap,-9),o.gap,k);o.d-=5*(1-ease(clamp(age/4.4)))*free}
-  Object.assign(world.state,o,scene);world.render(6+age,count%2===0||sy!==scrollY);world.heed(menuAt())}
+  Object.assign(world.state,o,scene);world.render(6+age,count%2===0||sy!==scrollY);world.heed(menuAt());ear.frame(o)}
 /* reduced motion: a set of still pictures, one per stop, with a short dissolve */
-function still(){if(root.classList.contains('flat'))return;const s=scrollY;tab(s);tone.update(s,seen);h1.style.opacity=(1-ss(.2*H,.5*H,s)).toFixed(3);if(!world)return;let k=keys[0];for(const c of keys)if(s>=c.s-.2*H)k=c;if(k===shown||busy)return;const paint=()=>{Object.assign(world.state,k,scene);world.render(6);world.heed(menuAt(),true);tone.update(scrollY,seen)};if(!shown){shown=k;paint();return}
+function still(){if(root.classList.contains('flat'))return;const s=scrollY;tab(s);tone.update(s,seen);h1.style.opacity=(1-ss(.2*H,.5*H,s)).toFixed(3);if(!world)return;let k=keys[0];for(const c of keys)if(s>=c.s-.2*H)k=c;if(k===shown||busy)return;const paint=()=>{Object.assign(world.state,k,scene);world.render(6);world.heed(menuAt(),true);tone.update(scrollY,seen);ear.frame({...k,here:-1})};if(!shown){shown=k;paint();return}
   busy=true;root.classList.add('swap');setTimeout(()=>{shown=k;paint();root.classList.remove('swap');busy=false;setTimeout(still,60)},240)}
 
 /* getting around */
@@ -120,7 +121,7 @@ document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target))menu(fals
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;if(a.hash==='#brief')return;const n=$(a.hash);if(!n)return;e.preventDefault();menu(false);history.pushState(null,'',a.hash);const h=n.querySelector('h2,h3')||n;h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});go(n,e.detail>0)});
 // an older entry may carry the address of the other language
 addEventListener('popstate',()=>{const own=$('.lang [aria-current]').pathname;if(location.pathname!==own)history.replaceState(history.state,'',own+location.hash);if(short.sync())return;go(spot()||$('#top'),false)});
-const calmCopy=address(()=>say.copy),short=brief(on=>{if(on)menu(false);if(quiet())fold=0});videos();
+const calmCopy=address(()=>say.copy),short=brief(on=>{if(on)menu(false);if(quiet())fold=0;requestAnimationFrame(()=>ear.hush())});videos(()=>ear.off());const ear=hear($('.hear'),{brief:()=>short.is()});
 languages(calmCopy,w=>{say=w;speak(w);world?.say(w.wall);last=-2;layout(true);tab(scrollY)});
 
 layout(true);tab(scrollY);short.sync();addEventListener('scroll',()=>{if(!world||rest){tab(scrollY);tone.update(scrollY,seen)}},{passive:true});new ResizeObserver(()=>layout(true)).observe($('main'));
@@ -133,6 +134,9 @@ const breath=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
   world=createWorld({canvas:city,sky,still:calm.matches,page:home?'home':'pertamina',office:!quiet(),words:say.wall,onsky:()=>{layout(true);world.sky(keys[0]);root.classList.add('sky-up')}});await world.ready;performance.mark('ready');const keep=location.hash!=='#brief'&&spot();layout(true);if(keep)go(keep,false);
   city.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('lit-up','sky-up');flat()});
   addEventListener('pointermove',e=>{mx=e.clientX/W-.5},{passive:true});
+  const street=e=>!quiet()&&!short.is()&&!e.target.closest?.('a,button,input,label,.sheet,.t,.nav,.floors,.write,footer,.hello p');
+  document.addEventListener('click',e=>{const hit=street(e)&&world.tap(e.clientX,e.clientY);if(hit)dispatchEvent(new CustomEvent('scene',{detail:{type:hit}}))});
+  if(fine.matches){let k=0;addEventListener('pointermove',e=>{if(performance.now()-k<90)return;k=performance.now();document.body.style.cursor=street(e)&&world.tap(e.clientX,e.clientY,true)?'pointer':''},{passive:true})}
   let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{layout();shown=null;snap=true;if(quiet())still()},120)});calm.addEventListener('change',()=>location.reload());
   const stood=()=>{if(!root.classList.contains('built')){root.classList.add('built');tone.measure(W)}};if(calm.matches||keep)await world.fill(breath,stood);
   /* the first pictures are drawn behind the curtain, so the opening runs from its first frame. The first ones also carry the uploads; a device that is still slow after them gets still pictures */

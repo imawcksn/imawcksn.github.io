@@ -6,6 +6,8 @@
  "skip": "Skip to the work",
  "scene": "A drive that follows the page: a Jakarta road at sunset with a fuel tanker in the lane ahead, an office building that opens floor by floor, a harbour, a petrol station, a cargo hub, hills with cell towers, a small kedai in Waru, and Jakarta again in the morning.",
  "ui": {
+  "sound": "Sound",
+  "done": "(done)",
   "menu": "Page",
   "stops": "Stops",
   "language": "Language",
