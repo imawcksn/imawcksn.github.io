@@ -1,27 +1,32 @@
 # imawcksn.github.io
 
-Portfolio of Imam Wicaksono Suherman. One page: a drive that starts on Jalan Rasuna Said in Jakarta at sunset, passes through the places he has worked on, and is back there by morning. Six small demos work along the way.
+Portfolio of Imam Wicaksono Suherman, in English and Indonesian. The page starts on a street in Jakarta at sunset and turns into an office building. Each floor shows one part of the work, drawn as a line sketch that fills with its own colour when you reach it, and most floors have a small job to try. After the building the road goes on past the companies he has worked for.
 
-The places are drawn live with three.js from shapes in this repository; there are no photographs and no downloaded models. The text is plain HTML, so the page reads fine without WebGL or JavaScript. A device that cannot animate the drive smoothly, or a visitor who asked for less motion, gets still pictures of it.
+A button in the menu opens a 30-second version on one page, which also prints.
+
+The places are drawn live with three.js from shapes in this repository. There are no photographs of Imam and no downloaded models. The text is plain HTML, so the page reads fine without WebGL or JavaScript. A device that cannot animate the scenes smoothly, or a visitor who asked for less motion, gets still pictures of them.
 
 ## Work on it
 
 ```
 npm install
-npm run build     # bundles src/ into js/
+npm run build     # writes the pages from content/ and bundles src/ into js/
 npm run dev       # http://127.0.0.1:4180
-npm run check     # layout, keyboard, demos, reduced motion, private data (needs Chrome)
-npm run poster    # redraws the posters and the share image (needs Python with Pillow)
+npm run check     # layout, keyboard, both languages, demos, reduced motion, private data (needs Chrome)
+npm run poster    # redraws the still pictures and the share image (needs Python with Pillow)
 ```
 
-- `index.html`, `css/site.css`: content and styling
-- `src/places.js`: the places; `rides.js`, `people.js`, `signs.js`: what stands and moves in them
+- `content/en.json`, `content/id.json`: every word on the site
+- `tools/pages.mjs`: the page template. It writes `index.html`, `id/`, `pertamina/` and `id/pertamina/`, so change those through the template
+- `css/site.css`: the styling, with one colour per floor
+- `src/office.js`, `floors.js`, `walls.js`: the building, its rooms and what hangs on the walls
+- `src/places.js`, `rides.js`, `signs.js`, `people.js`: the road, the traffic, the signs and everyone in them
 - `src/world.js`, `glsl.js`, `light.js`: rendering, shaders and the time of day; `yard.js` builds shapes off the main thread
-- `src/main.js`: scrolling and the camera; `src/demos.js`: the six demos
-- `tools/`: checks and measurements, each explained in its first line
+- `src/main.js`: scrolling and the camera; `lift.js`: the building on the page; `page.js`: language, videos and the 30-second version; `demos.js`: the jobs and demos
+- `tools/`: checks and measurements, each explained in its first line. `node tools/check.mjs line` runs one part of the checks
 
 GitHub Pages serves the repository root from `main`.
 
-Font: Mona Sans, SIL Open Font License (`assets/fonts`). Map outlines: Natural Earth, public domain.
+Font: Mona Sans, SIL Open Font License (`assets/fonts`). Map outlines: Natural Earth, public domain. The video pictures on "People I learn from" belong to their channels.
 
 This is a personal site. Company names and liveries belong to their owners.

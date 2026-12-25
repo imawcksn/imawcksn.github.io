@@ -147,4 +147,58 @@ export const glowVert=`attribute vec4 gc;uniform float uF;varying vec3 vC;void m
 export const glowFrag=`precision highp float;varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-r,0.),2.6)*.42+pow(max(1.-r,0.),10.)*.75;gl_FragColor=vec4(vC*a,0.);}`;
 // thin glowing lines: signal rings, inspection marks, light cones
 export const wireVert=`varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-export const wireFrag=`precision highp float;uniform vec3 uC;uniform float uA,uKind,uP;varying vec2 vU;varying vec3 vW;void main(){float a=1.;if(uKind<.5)a=smoothstep(1.,.0,1.-vU.y)*pow(1.-abs(vU.x*2.-1.),1.6);else if(uKind<1.5){float r=length(vU-.5)*2.;a=smoothstep(.10,.0,abs(r-uP))*(1.-uP);}else{float r=length(vU-.5)*2.,g=atan(vU.y-.5,vU.x-.5)/6.2832+.5;a=smoothstep(.09,.05,abs(r-.86))*step(g,uP)+smoothstep(.075,.04,abs(r-.86))*.85*(1.-step(g,uP));}gl_FragColor=vec4(uC*a*uA,uKind>1.5?a*uA:0.);}`;
+export const wireFrag=`precision highp float;uniform vec3 uC;uniform float uA,uKind,uP;varying vec2 vU;varying vec3 vW;void main(){float a=1.;if(uKind<.5)a=smoothstep(1.,.0,1.-vU.y)*pow(1.-abs(vU.x*2.-1.),1.6);else if(uKind<1.5){float r=length(vU-.5)*2.;a=smoothstep(.10,.0,abs(r-uP))*(1.-uP);}else if(uKind>2.5){float r=length(vU-.5)*2.,g=atan(vU.y-.5,vU.x-.5)/6.2832+.5;float t=.030+.012*sin(g*9.+1.);r+=.02*sin(g*12.6+.6);a=smoothstep(t+.02,t,abs(r-.90))*step(g,uP);}else{float r=length(vU-.5)*2.,g=atan(vU.y-.5,vU.x-.5)/6.2832+.5;a=smoothstep(.09,.05,abs(r-.86))*step(g,uP)+smoothstep(.075,.04,abs(r-.86))*.85*(1.-step(g,uP));}gl_FragColor=vec4(uC*a*uA,uKind>1.5?a*uA:0.);}`;
+// The rooms of the office. A room is a sketch on white paper until its colour reaches it: uFl is where the colour starts and how far it has come.
+export const roomVert=`uniform float uRaise;attribute vec3 color;attribute vec4 auxq;
+${RISE}varying vec3 vW,vN,vC;varying vec4 vA;varying vec2 vU;
+void main(){mat4 M=place();vec4 w=M*vec4(position,1.);w.y*=uRaise;vW=w.xyz;vN=normalize(mat3(M)*normal);vC=color;vA=auxq/2048.;vU=uv;gl_Position=projectionMatrix*viewMatrix*w;}`;
+export const roomFrag=`precision highp float;
+#define LAMPS 7
+uniform sampler2D uMap,uNoise;uniform vec4 uLamp[LAMPS];uniform vec3 uLampC[LAMPS];uniform vec4 uFl;uniform vec3 uFC,uAmb;
+varying vec3 vW,vN,vC;varying vec4 vA;varying vec2 vU;
+float tn(vec2 p){return texture2D(uNoise,p/64.).r;}
+void main(){
+  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(cameraPosition-vW);float nv=max(dot(N,V),0.);vec2 fu=max(fwidth(vU),vec2(1e-5));
+  float d=distance(vW,uFl.xyz),e=max(.01,fwidth(d)*.75),on=uFl.w<=0.?0.:smoothstep(-e,e,uFl.w-d);
+#ifdef SIGN
+  vec4 tx=texture2D(uMap,vU);if(tx.a<.5)discard;
+#endif
+  if(vA.y>4.5){gl_FragColor=vec4(vC,1.);return;}
+  if(vA.y>3.5){gl_FragColor=vec4(mix(vec3(1.),uFC,on)*(1.-.13*step(.5,abs(N.x))),1.);return;}
+  vec3 pp=vec3(1.);
+  if(on<1.&&vA.y<2.5){vec3 ink=uFC*(uFC.g>.45?.66:1.);float ln;
+#ifdef SIGN
+    ln=.62*(1.-smoothstep(.25,.72,dot(tx.rgb,vec3(.33))));
+#else
+    if(vA.y>1.5){vec2 q=min(vU,1.-vU)/fu;ln=1.-smoothstep(.7,1.7,min(q.x,q.y));}else ln=smoothstep(.50,.30,nv);
+#endif
+    pp=mix(mix(vec3(1.),uFC,.05)*(.94+.06*max(dot(N,vec3(.37,.65,.66)),0.)),ink,ln);
+    if(on<=0.){gl_FragColor=vec4(pp,1.);return;}}
+  vec3 alb=pow(vC,vec3(2.2)),spec=vec3(0.),an=abs(N);vec2 u=an.y>.6?vW.xz:(an.x>an.z?vW.zy:vW.xy);float ao=vA.x,refl=0.;
+#ifdef SOLID
+  alb*=.84+.22*tn(u*1.3)+.12*tn(u*7.+.5);alb*=mix(1.,.80+.2*tn(vec2(u.x*2.2,u.y*.18)),step(an.y,.6)*.7);
+#endif
+#ifdef GLOSS
+  refl=mix(.05,.75,pow(1.-nv,4.));if(vA.z>.5){alb*=.25;refl=mix(.16,.9,pow(1.-nv,3.));}
+#endif
+#ifdef SIGN
+  alb=pow(tx.rgb,vec3(2.2));refl=mix(.04,.6,pow(1.-nv,4.))*vA.z;
+#endif
+  vec3 lit=uAmb*(.72+.28*N.y)*ao;
+  for(int i=0;i<LAMPS;i++){vec3 q=uLamp[i].xyz-vW;float r2=dot(q,q),r=uLamp[i].w;if(r2>r*r)continue;float fa=1.-r2/(r*r);fa*=fa;vec3 l=q/sqrt(r2);lit+=uLampC[i]*max(dot(N,l)*.86+.14,0.)*fa/(.6+r2*.09)*mix(.6,1.,ao);
+#ifndef SOLID
+    vec3 h=normalize(l+V);spec+=uLampC[i]*pow(max(dot(N,h),0.),40.)*fa*refl*.5/(1.+r2*.02);
+#endif
+  }
+  vec3 c=alb*lit+spec;
+#ifndef SOLID
+  c=c*(1.-refl*.5)+mix(vec3(.05,.045,.06),vec3(.46,.42,.44),smoothstep(-.35,.8,reflect(-V,N).y))*refl*(.55+.45*ao);
+#endif
+#ifdef EMIT
+  c=alb*(.25+2.6*vA.w)+alb*lit*.15;
+#endif
+#ifdef SIGN
+  c+=pow(tx.rgb,vec3(2.2))*vA.w*.95;
+#endif
+  c=c*(1.+c*.12)/(1.+c*.62);c=pow(max(c,0.),vec3(1./2.2));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.12);
+  if(vA.y<2.5)c=mix(pp,c,on);gl_FragColor=vec4(c,1.);}`;

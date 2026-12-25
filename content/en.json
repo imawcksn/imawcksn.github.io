@@ -1,0 +1,578 @@
+{
+ "title": "Imam Wicaksono Suherman, product engineer in Jakarta",
+ "about": "Product engineer in Jakarta. Software for fuel deliveries, cargo, telecom and retail, built with the people who use it.",
+ "share": "See how I gather requirements, choose the solution, build it and keep it healthy, floor by floor.",
+ "imageAlt": "A red and white fuel tanker on a Jakarta road at sunset, with the name Imam Wicaksono Suherman across the sky.",
+ "skip": "Skip to the work",
+ "scene": "A drive that follows the page: a Jakarta road at sunset with a fuel tanker in the lane ahead, an office building that opens floor by floor, a harbour, a petrol station, a cargo hub, the hills of Dili, a small kedai in Waru, and Jakarta again in the morning.",
+ "ui": {
+  "menu": "Page",
+  "stops": "Stops",
+  "language": "Language",
+  "email": "Email",
+  "floors": "Floors",
+  "floor": "Floor",
+  "intro": "Introduction"
+ },
+ "nav": [
+  [
+   "#do",
+   "What I do"
+  ],
+  [
+   "#pertamina",
+   "Pertamina"
+  ],
+  [
+   "#blueray",
+   "Blueray"
+  ],
+  [
+   "#slash",
+   "Slash"
+  ],
+  [
+   "#code",
+   "Code"
+  ],
+  [
+   "#contact",
+   "Contact"
+  ]
+ ],
+ "hello": "I’m a product engineer in Jakarta. I work out what people need, choose the best way to solve it, then build it and keep it healthy after release.",
+ "go": [
+  "Email Imam",
+  "See what I do"
+ ],
+ "do": "What I do",
+ "roof": "Six rooms, and a small job in each. Try them on the way down.",
+ "floors": [
+  {
+   "title": "Find out what people need",
+   "text": "I sit with the people who will use it, go through how the work gets done today, and turn that into requirements.",
+   "job": {
+    "ask": "You get one question. Which one do you ask?",
+    "options": [
+     [
+      "Do you like this screen?",
+      "They say yes to be polite. You learn nothing you can build."
+     ],
+     [
+      "Can you show me how you do it today?",
+      "They show you the step they do twice. That step is the first requirement."
+     ],
+     [
+      "Which colour should it be?",
+      "You get four colours and still don’t know the problem."
+     ]
+    ],
+    "right": 1
+   }
+  },
+  {
+   "title": "Show it working",
+   "text": "I present a version that already runs and gather information from the audience. That helps me decide what to build next.",
+   "job": {
+    "ask": "The room is waiting. Run the demo.",
+    "button": "Run the demo",
+    "again": "Run it again",
+    "busy": "The truck is moving. Watch the room.",
+    "done": "Hands go up, and most ask the same thing. Does it work without a signal? That’s what I build next."
+   }
+  },
+  {
+   "title": "Make the call",
+   "text": "I lay out the options for stakeholders, with what each one costs, and recommend the best one. I make most decisions myself and only ask about the important ones.",
+   "job": {
+    "ask": "They need it this month. Which one do you recommend?",
+    "options": [
+     [
+      "A. Buy a ready-made system",
+      "Quick to start, but it doesn’t fit how the work is done. You pay for that with every change."
+     ],
+     [
+      "B. Build the one flow that hurts most",
+      "That’s my pick too. It ships this month, and real use shows what to build next."
+     ],
+     [
+      "C. Rebuild everything",
+      "The best plan on paper. Nobody gets to use it for a year."
+     ]
+    ],
+    "right": 1
+   }
+  },
+  {
+   "title": "Stop bad code early",
+   "text": "I keep track of slop and of code that won’t scale. Then I set up the lint rules and architecture that keep it from coming back.",
+   "job": {
+    "ask": "One of these lines shouldn’t reach release. Which one?",
+    "code": true,
+    "options": [
+     [
+      "const total = items.reduce(add, 0)",
+      "That line is fine. Look for the one that skips a check."
+     ],
+     [
+      "if (user.id === 7) skipCheck()",
+      "Stopped by lint. A hard-coded user id that skips a check never reaches release."
+     ],
+     [
+      "await save({ total })",
+      "That line is fine. Look for the one that skips a check."
+     ],
+     [
+      "notify(user, 'Saved')",
+      "That line is fine. Look for the one that skips a check."
+     ]
+    ],
+    "right": 1
+   }
+  },
+  {
+   "title": "Clean up what got through",
+   "text": "I take tangled code apart in small steps, with tests to prove it still does the same job. Then I fix the architecture that let it happen.",
+   "job": {
+    "ask": "Take the tangle apart, one row at a time.",
+    "button": "Move one row",
+    "again": "Tangle it again",
+    "steps": [
+     "Tests pass. Two rows to go.",
+     "Tests pass. One row to go."
+    ],
+    "done": "Same job, five clean rows. Next I fix the architecture that let it happen."
+   }
+  },
+  {
+   "title": "Fix bugs and keep watching",
+   "text": "I follow a bug to its cause, add a test so it stays fixed, and watch the feature after release.",
+   "job": {
+    "ask": "Errors jumped at 14:20. What changed just before?",
+    "options": [
+     [
+      "13:05  New set of icons",
+      "That was an hour earlier, and the line stayed flat."
+     ],
+     [
+      "14:18  Uploads now retry on their own",
+      "Found it. Every retry sent the upload twice. A test covers it now, and the line is flat again."
+     ],
+     [
+      "15:02  Price list updated",
+      "That came after the jump, so it can’t be the cause."
+     ]
+    ],
+    "right": 1
+   }
+  }
+ ],
+ "next": {
+  "title": "What I’m getting into more",
+  "items": [
+   [
+    "Leading people",
+    "I already work directly with users and stakeholders. Next I want to lead people and take on more of the management side."
+   ],
+   [
+    "Business decisions",
+    "AI writes code faster than a team can read it. The better I know the business and the system, the sooner I spot the bugs and tech debt hiding in that code."
+   ]
+  ]
+ },
+ "pertamina": {
+  "meta": "Software and product engineer, full time through PT Mitra Transformasi Digital. Since April 2026.",
+  "lead": "I build the software behind fuel and LPG deliveries: the mobile app that drivers and stations use, the website the offices work in, and the services under both. I gather requirements from the people who use it, recommend the solution to stakeholders, then ship it and keep improving it.",
+  "stack": "TypeScript, Vue, Next.js, Capacitor, C#, .NET, MongoDB, SQL Server",
+  "systemsTitle": "Key systems I built",
+  "systems": [
+   [
+    "Tanker acceptance",
+    "Every inspection a new tanker goes through, from the first request to the signed report."
+   ],
+   [
+    "Deliveries that change vehicle",
+    "Truck to ship to truck, with each handover on record even where there’s no signal."
+   ],
+   [
+    "Receiving at the station",
+    "The truck on a live map, the unloading checks and any shortage claim, in one place."
+   ],
+   [
+    "Attendance and vehicle checks",
+    "Shifts for the drivers, and a check of the vehicle before it leaves."
+   ]
+  ],
+  "more": "See how they work",
+  "careTitle": "How I keep them improving",
+  "care": [
+   [
+    "Rules inside the code",
+    "I write custom lint rules and set architecture boundaries, so a mistake we already know gets caught early."
+   ],
+   [
+    "Decisions written down",
+    "I keep a short record of each important choice and the reason for it."
+   ],
+   [
+    "A test for the bug",
+    "I reproduce a bug in a test, then fix it, so it can’t come back unnoticed."
+   ],
+   [
+    "Back to the users",
+    "I show users the new version and use what I learn to pick the next improvement."
+   ]
+  ]
+ },
+ "learnTitle": "People I learn from",
+ "people": [
+  [
+   "martin",
+   "Robert C. Martin",
+   "Clean Code lessons on writing code that other people can read."
+  ],
+  [
+   "cagan",
+   "Marty Cagan",
+   "What the product role becomes once AI makes building cheap."
+  ],
+  [
+   "tan",
+   "Lauren Tan",
+   "How architecture, lint rules and tests keep AI-written code reliable."
+  ]
+ ],
+ "brief": {
+  "open": "In 30 seconds",
+  "back": "Back to the full tour",
+  "print": "Print",
+  "work": "Work",
+  "systems": "Key systems I built",
+  "tools": "Tools",
+  "school": "School and English",
+  "roles": [
+   [
+    "April 2026 to now",
+    "Pertamina Patra Niaga",
+    "Software and product engineer, through PT Mitra Transformasi Digital",
+    "The app, the website and the services behind fuel and LPG deliveries."
+   ],
+   [
+    "January 2025 to February 2026",
+    "Blueray Cargo",
+    "Mobile developer",
+    "More than four production apps for logistics, staff, finance and customers."
+   ],
+   [
+    "January 2024 to January 2025",
+    "Slash Studio",
+    "Mobile and backend developer",
+    "A monitoring app for cell towers in Timor-Leste, and shop integrations."
+   ],
+   [
+    "July to November 2023",
+    "Slash Studio",
+    "Internship, project leader",
+    "A point of sale for Kedai Melissa."
+   ]
+  ],
+  "toolsText": "Dart, Kotlin, TypeScript, PHP, C#. Flutter, Vue, Next.js, Laravel, .NET, MongoDB, SQL Server.",
+  "schoolText": "Bachelor’s in information systems at Universitas Terbuka, since February 2026. TOEIC 975, TOEFL ITP 573."
+ },
+ "blueray": {
+  "meta": "Mobile developer, full time, West Jakarta. January 2025 to February 2026.",
+  "lead": "I built and released more than four production apps, covering logistics operations, staff and finance workflows, and shipment tracking for customers.",
+  "rows": [
+   "Published to Google Play, the App Store and WeChat Mini Programs, in Flutter, TypeScript and Kotlin",
+   "Live GPS tracking, WebSocket updates, push notifications and deep links",
+   "Financial transactions, role-based access and several interface languages",
+   "Releases through Codemagic and Shorebird, with Crashlytics watching and forced updates set from the backend"
+  ],
+  "map": "Map of Java with a route from Jakarta to Surabaya",
+  "drag": "Drag to move the truck",
+  "parcel": "Your parcel",
+  "caption": "Follow a shipment across Java. The route is a straight-line sketch, not a live feed."
+ },
+ "slash": {
+  "meta": "Mobile and backend developer, full time, Waru, East Java. January 2024 to January 2025.",
+  "lead": "I designed and built a monitoring app for cell tower operations in Timor-Leste, with revenue, subscribers and tower status on a live map.",
+  "rows": [
+   "Flutter and Leaflet, reading area code, cell ID and signal strength to find nearby towers",
+   "Dashboards comparing by month, by year and month to date",
+   "Shopify, TikTok Shop and Shopee integrations for the point-of-sale backend, in Laravel Lumen",
+   "A self-service kiosk and a helper app for tablets",
+   "Took part in the BEKUP 2025 pitch, where the product placed in the Top 20"
+  ],
+  "pin": "Phone position. Use the arrow keys to move.",
+  "caption": "Drag the pin to find the nearest tower. Tower positions are made up for this page."
+ },
+ "intern": {
+  "title": "Where it started: an internship and a till",
+  "meta": "Mobile developer and project leader at Slash Studio, Waru, East Java. July to November 2023.",
+  "lead": "I led a team of fellow interns on a point of sale for Kedai Melissa, and laid the Flutter groundwork for the studio’s mobile till.",
+  "rows": [
+   "Turned what the shop and its customers needed into a technical plan",
+   "Kept up and extended the Laravel Lumen API, with Shopify’s APIs and webhooks",
+   "Built an attendance web app for the team with Tailwind CSS"
+  ],
+  "total": "Total",
+  "pay": "Take payment",
+  "caption": "A small till that works. The menu and prices are samples, drawn for this page."
+ },
+ "code": {
+  "title": "Code you can read",
+  "lead": "Most of my work sits in private company repositories. These three are public.",
+  "repos": [
+   [
+    "imam_hris",
+    "A staff app planned around geofenced attendance. Sign-in is built so far. Flutter, BLoC and Supabase."
+   ],
+   [
+    "cipicapachat",
+    "A chat app with sign-in, photos and messages. Flutter, Firebase and Riverpod."
+   ],
+   [
+    "gemini_ai_chatbot",
+    "A small chatbot on the Gemini API. Flutter and Riverpod."
+   ]
+  ],
+  "all": "All repositories on GitHub"
+ },
+ "skills": {
+  "title": "What I work with",
+  "facts": [
+   [
+    "Product",
+    "User surveys and interviews, requirements, screen design, demos"
+   ],
+   [
+    "Languages",
+    "Dart, Kotlin, TypeScript, PHP, C#"
+   ],
+   [
+    "Apps, web and APIs",
+    "Flutter, Vue with Capacitor, Next.js, Laravel, .NET, MongoDB, SQL Server"
+   ],
+   [
+    "Releasing",
+    "Firebase, Codemagic, Shorebird, FVM, Git, Xcode, Android Studio"
+   ],
+   [
+    "Structure",
+    "Clean Architecture, MVVM, domain-driven design, Riverpod, BLoC"
+   ]
+  ],
+  "school": "School and English",
+  "schools": [
+   [
+    "Universitas Terbuka",
+    "Bachelor’s in information systems, since February 2026"
+   ],
+   [
+    "SMK Telkom Sidoarjo",
+    "Telecommunications network engineering, 2021 to 2024"
+   ],
+   [
+    "TOEIC 975",
+    "November 2023, top three in East Java"
+   ],
+   [
+    "TOEFL ITP 573",
+    "August 2022"
+   ]
+  ]
+ },
+ "learn": {
+  "lead": "Press play and the video opens here. Nothing is loaded from YouTube before that.",
+  "play": "Play",
+  "on": "on YouTube"
+ },
+ "contact": {
+  "title": "Write to me",
+  "lead": "Email works best. I’m in Jakarta, and I work in English or Indonesian.",
+  "copy": "Copy address",
+  "footer": "This is my personal site. The companies named here don’t run or endorse it. Their places are my own drawings, rendered live in your browser."
+ },
+ "sub": {
+  "title": "Fuel and LPG, delivered. Work by Imam Wicaksono Suherman",
+  "h1": [
+   "Fuel and LPG,",
+   "delivered"
+  ],
+  "scene": "A drive that follows the page: a workshop that builds tankers, a harbour where a truck boards a ship, and a petrol station at night.",
+  "go": [
+   "Start with a new tanker",
+   "Main page"
+  ],
+  "nav": [
+   [
+    "#fat",
+    "Acceptance"
+   ],
+   [
+    "#moda",
+    "Handovers"
+   ],
+   [
+    "#spbu",
+    "Stations"
+   ],
+   [
+    "#contact",
+    "Contact"
+   ]
+  ],
+  "fat": {
+   "title": "Tanker acceptance",
+   "rows": [
+    "One flow for body builders, inspectors and auditors, from the first request to the signed report",
+    "Fuel and LPG checklists that the business edits itself, with every version kept",
+    "Drafts that save themselves during a long inspection",
+    "Signed PDF reports, Excel recaps, and body builder evaluations with reminders"
+   ],
+   "sample": "Sample tanker, factory test",
+   "group": "Checks",
+   "checks": [
+    "Brakes and lights",
+    "Tank shell and livery",
+    "Manhole covers",
+    "Discharge valves"
+   ],
+   "caption": "Tick a check and it closes on the truck in the workshop. A sample, not the real form.",
+   "lead": "Every new tanker is inspected at the workshop that builds it, then again at the terminal where it will load. I worked directly with the people who run both tests, learned how they decide, and built the product around that."
+  },
+  "moda": {
+   "title": "From truck to ship and back to truck",
+   "rows": [
+    "Works offline and sends everything once there’s a signal again",
+    "Crews hand over by scanning a QR code",
+    "Both sides fill in the same checklist and the app compares the answers",
+    "Regular routes are saved as templates for the planners"
+   ],
+   "signal": "Signal",
+   "seals": "Seals on the tank",
+   "head": [
+    "Position",
+    "Truck",
+    "Ship"
+   ],
+   "places": [
+    "Front",
+    "Middle",
+    "Rear"
+   ],
+   "caption": "Hand the load over, then switch the signal on. Sample data, drawn for this page.",
+   "lead": "Some loads change vehicle on the way, and the signal drops out at sea. I built the part of the app that keeps every handover straight."
+  },
+  "spbu": {
+   "title": "The station knows when the truck arrives",
+   "lead": "Staff at the petrol station follow the truck on a live map, even when one trip serves several stations. When it pulls in, the same screen takes them through unloading.",
+   "rows": [
+    "Unloading checklist and a claim for any shortfall, sent in one go",
+    "A timeline of each delivery, with push notifications",
+    "Shifts, attendance and vehicle checks for the drivers",
+    "LPG deliveries as well as fuel"
+   ],
+   "phone": "Driver’s phone",
+   "office": "Office website",
+   "head": [
+    "Delivery",
+    "Status",
+    "Updated"
+   ],
+   "caption": "One tap on the phone reaches the API, then the office. Sample data, drawn for this page."
+  },
+  "hello": "Three systems I built at Pertamina Patra Niaga, and what each one does for the people who use it."
+ },
+ "words": {
+  "delivery": {
+   "states": [
+    "Ready to load",
+    "On the road",
+    "Arrived",
+    "Handed over"
+   ],
+   "steps": [
+    "Start the trip",
+    "Mark as arrived",
+    "Hand it over",
+    "Start again"
+   ]
+  },
+  "track": {
+   "leave": "Leaving Jakarta",
+   "near": "Near {place}, about {km} km to go",
+   "end": "Arrived in Surabaya",
+   "push": [
+    "Picked up in Jakarta",
+    "Passed Cirebon",
+    "Passed Semarang",
+    "Delivered in Surabaya"
+   ]
+  },
+  "towers": {
+   "near": "Nearest tower: {place}",
+   "away": "{km} km away, {signal}",
+   "signal": [
+    "no signal",
+    "weak signal",
+    "fair signal",
+    "good signal",
+    "full signal"
+   ],
+   "value": "{place}, {km} kilometres away, {n} of 4 bars"
+  },
+  "till": {
+   "start": "Tap something on the menu.",
+   "more": "Tap again to add one more.",
+   "paid": "Order {n} paid and sent to the shop’s backend."
+  },
+  "inspect": {
+   "left": [
+    "Four checks to go.",
+    "Three checks to go.",
+    "Two checks to go.",
+    "One check to go."
+   ],
+   "ready": "All four pass. The report is ready to sign.",
+   "sign": "Sign the report",
+   "again": "Start again",
+   "signed": "Signed. This truck can go on to the terminal for its site test."
+  },
+  "handover": {
+   "off": "None, at sea",
+   "on": "Back in range",
+   "unread": "Not read",
+   "steps": [
+    "Show the QR code",
+    "Scan it on the ship",
+    "Start again"
+   ],
+   "start": "The truck crew has read its seals.",
+   "scan": "The ship’s crew scans this from the driver’s phone.",
+   "sent": "Sent to the office. Both sides match.",
+   "kept": "Both sides match. Saved on this phone until there’s a signal."
+  },
+  "copy": {
+   "done": "Copied",
+   "manual": "Press Ctrl C"
+  },
+  "wall": {
+   "notes": "What slows you down?",
+   "slide": "A working version",
+   "arriving": "Arriving",
+   "minutes": "12 min",
+   "confirm": "Confirm",
+   "lint": "Stopped by lint",
+   "rule": "Views never call the server directly",
+   "lanes": [
+    "Plan",
+    "Build",
+    "Test",
+    "Review",
+    "Fix",
+    "Document"
+   ]
+  }
+ }
+}

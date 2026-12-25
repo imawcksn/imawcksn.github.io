@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('js',{recursive:true,force:true})\" && esbuild src/main.js src/yard.js --bundle --minify --format=esm --splitting --outdir=js --target=es2020",
+    "build": "node tools/pages.mjs && node -e \"require('fs').rmSync('js',{recursive:true,force:true})\" && esbuild src/main.js src/yard.js --bundle --minify --format=esm --splitting --outdir=js --target=es2020",
     "dev": "node tools/dev.mjs 4180",
     "check": "node tools/check.mjs",
     "poster": "node tools/poster.mjs"
