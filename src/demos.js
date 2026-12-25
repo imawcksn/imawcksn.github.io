@@ -24,7 +24,7 @@ function track(el){
   inp.oninput=draw;draw();return draw}
 
 function towers(el){
-  const T=[['Dili',125.57,-8.57],['Baucau',126.44,-8.5],['Same',125.66,-9.0],['Suai',125.26,-9.31],['Viqueque',126.36,-8.86],['Lospalos',126.99,-8.52],['Maliana',125.21,-8.98],['Manatuto',126.01,-8.53],['Oecusse',124.36,-9.23]];
+  const T=[['T-01',125.57,-8.57],['T-02',126.44,-8.5],['T-03',125.66,-9.0],['T-04',125.26,-9.31],['T-05',126.36,-8.86],['T-06',126.99,-8.52],['T-07',125.21,-8.98],['T-08',126.01,-8.53],['T-09',124.36,-9.23]];
   const X=c=>(c-123.9)*110,Y=c=>(-8-c)*110,map=$('[data-map]',el),pin=$('[data-pin]',el),link=$('[data-link]',el),bars=[...$('[data-bars]',el).children];bars.forEach((b,i)=>b.style.setProperty('--i',i));
   const M=T.map(t=>{const g=svg('g',{transform:`translate(${X(t[1]).toFixed(1)} ${Y(t[2]).toFixed(1)})`});const p=svg('path',{class:'mast',d:'M0 6V-5M-3.500 6 0-5l3.500 11M-4-8a5.500 5.500 0 0 0 0 7M4-8a5.500 5.500 0 0 1 0 7'.replace(/(\.\d)00/g,'$1')});g.append(p);$('[data-towers]',el).append(g);return p});
   let x=214,y=84,off=null;

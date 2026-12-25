@@ -3,7 +3,7 @@ import {CanvasTexture,NoColorSpace,LinearMipmapLinearFilter} from 'three';
 const S=2048,AT={};
 const put=(n,x,y,w,h)=>AT[n]=[x,y,w,h];
 put('tankR',0,0,1400,470);put('tankL',0,480,1400,470);put('station',1410,0,630,84);put('wisma',1410,94,630,84);put('chev',1570,188,470,60);put('plate',1570,258,200,60);put('hazard',1780,258,120,120);put('screenA',1410,390,630,330);put('totem',1410,730,200,220);put('busSide',1620,730,420,90);put('dest',1620,830,420,60);
-put('rasuna',0,960,2048,190);put('karoseri',0,1160,1000,170);put('cargo',1010,1160,1030,170);put('dili',0,1340,620,200);put('waru',630,1340,700,200);put('spbu',1340,1340,700,200);put('kedai',0,1550,900,170);put('menu',0,1730,420,310);put('box',430,1730,470,310);put('lane',910,1550,560,120);put('qr',910,1680,360,360);put('cont',1290,1680,400,120);put('pt',1290,1810,750,110);put('ferry',1290,1930,750,110);put('gate',1480,1550,560,120);
+put('rasuna',0,960,2048,190);put('karoseri',0,1160,1000,170);put('cargo',1010,1160,1030,170);put('waru',630,1340,700,200);put('spbu',1340,1340,700,200);put('kedai',0,1550,900,170);put('menu',0,1730,420,310);put('box',430,1730,470,310);put('lane',910,1550,560,120);put('qr',910,1680,360,360);put('cont',1290,1680,400,120);put('pt',1290,1810,750,110);put('ferry',1290,1930,750,110);put('gate',1480,1550,560,120);
 export const uv=(n,flip)=>{const[x,y,w,h]=AT[n],a=(x+2)/S,b=(x+w-2)/S,t=1-(y+2)/S,l=1-(y+h-2)/S;return flip?[[b,l],[a,l],[a,t],[b,t]]:[[a,l],[b,l],[b,t],[a,t]]};
 export const sub=(n,u,v)=>{const[x,y,w,h]=AT[n];return[(x+3+(w-6)*u)/S,1-(y+3+(h-6)*(1-v))/S]};
 const RED='#d81f2a',BLUE='#0a62a9',LIME='#a9c62c',INK='#12202f';
@@ -30,7 +30,7 @@ export function signs(){
   at('busSide',(w,h)=>{g.fillStyle='#1c57a5';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(0,0,w,14);g.fillRect(0,h-14,w,14);F(700,40);text('Kuningan 6',w/2,h/2,w-30,'#fff')});
   at('dest',(w,h)=>{g.fillStyle='#0b0d10';g.fillRect(0,0,w,h);F(700,42);text('6 Ragunan',w/2,h/2+2,w-20,'#ffb52e')});
   const letters=(n,t,col,s=170)=>at(n,(w,h)=>{g.clearRect(0,0,w,h);F(900,s,'expanded');g.textAlign='center';text(t,w/2,h*.54,w-24,col)});
-  letters('rasuna','H.R. RASUNA SAID','#eef1f4',158);letters('karoseri','KAROSERI','#ffffff',150);letters('cargo','CARGO HUB','#ffffff',150);letters('dili','DILI','#ffffff',190);letters('waru','WARU','#ffffff',190);letters('spbu','SPBU','#ffffff',190);
+  letters('rasuna','H.R. RASUNA SAID','#eef1f4',158);letters('karoseri','KAROSERI','#ffffff',150);letters('cargo','CARGO HUB','#ffffff',150);letters('waru','WARU','#ffffff',190);letters('spbu','SPBU','#ffffff',190);
   at('kedai',(w,h)=>{g.fillStyle='#0d5c4d';g.fillRect(0,0,w,h);g.strokeStyle='#ffd35a';g.lineWidth=8;g.strokeRect(12,12,w-24,h-24);F(900,96,'expanded');text('Kedai Melissa',w/2,h/2+4,w-90,'#ffd35a')});
   at('menu',(w,h)=>{g.fillStyle='#14211d';g.fillRect(0,0,w,h);F(700,40);text('Menu',w/2,38,w,'#ffd35a');F(500,32);[['Kopi susu','18'],['Teh tarik','15'],['Nasi goreng','28'],['Pisang goreng','12']].forEach(([a,b],i)=>{text(a,28,100+i*54,280,'#f3f6f4','left');text(b,w-28,100+i*54,80,'#f3f6f4','right')})});
   at('box',(w,h)=>{g.fillStyle='#f4f6f8';g.fillRect(0,0,w,h);g.fillStyle='#2146d8';g.fillRect(0,h*.62,w,h*.38);F(900,110,'expanded');text('CARGO',w/2,h*.34,w-50,'#2146d8');F(600,40);text('Jakarta Barat',w/2,h*.81,w-40,'#fff')});

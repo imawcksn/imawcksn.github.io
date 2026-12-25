@@ -4,7 +4,7 @@
  "share": "Lihat cara saya menggali kebutuhan, memilih solusi, membangun, dan menjaganya tetap sehat, lantai demi lantai.",
  "imageAlt": "Mobil tangki merah putih di jalan Jakarta saat matahari terbenam, dengan nama Imam Wicaksono Suherman di langit.",
  "skip": "Langsung ke pekerjaan",
- "scene": "Perjalanan yang mengikuti halaman: jalan di Jakarta saat matahari terbenam dengan mobil tangki di depan, gedung kantor yang terbuka lantai demi lantai, pelabuhan, SPBU, gudang kargo, perbukitan Dili, kedai kecil di Waru, lalu Jakarta lagi di pagi hari.",
+ "scene": "Perjalanan yang mengikuti halaman: jalan di Jakarta saat matahari terbenam dengan mobil tangki di depan, gedung kantor yang terbuka lantai demi lantai, pelabuhan, SPBU, gudang kargo, perbukitan dengan menara seluler, kedai kecil di Waru, lalu Jakarta lagi di pagi hari.",
  "ui": {
   "menu": "Halaman",
   "stops": "Bagian",
@@ -222,13 +222,13 @@
     "Januari 2025 sampai Februari 2026",
     "Blueray Cargo",
     "Mobile developer",
-    "Lebih dari empat aplikasi produksi untuk logistik, staf, keuangan, dan pelanggan."
+    "Aplikasi mobile untuk logistik, dari operasional harian sampai pelacakan kiriman."
    ],
    [
     "Januari 2024 sampai Januari 2025",
     "Slash Studio",
     "Mobile dan backend developer",
-    "Aplikasi pemantauan menara seluler di Timor-Leste, dan integrasi toko."
+    "Aplikasi full-stack untuk telekomunikasi dan ritel."
    ],
    [
     "Juli sampai November 2023",
@@ -242,13 +242,8 @@
  },
  "blueray": {
   "meta": "Mobile developer, penuh waktu, Jakarta Barat. Januari 2025 sampai Februari 2026.",
-  "lead": "Saya membangun dan merilis lebih dari empat aplikasi produksi, untuk operasional logistik, alur kerja staf dan keuangan, dan pelacakan kiriman bagi pelanggan.",
-  "rows": [
-   "Terbit di Google Play, App Store, dan WeChat Mini Programs, dengan Flutter, TypeScript, dan Kotlin",
-   "Pelacakan GPS langsung, pembaruan lewat WebSocket, notifikasi push, dan deep link",
-   "Transaksi keuangan, akses sesuai peran, dan beberapa bahasa antarmuka",
-   "Rilis lewat Codemagic dan Shorebird, dipantau dengan Crashlytics, dan pembaruan wajib yang diatur dari backend"
-  ],
+  "lead": "Saya membangun dan merilis aplikasi mobile di bidang logistik, untuk menjalankan operasional harian dan memudahkan pelanggan mengikuti kirimannya.",
+  "stack": "Flutter, TypeScript, Kotlin, Firebase",
   "map": "Peta Jawa dengan rute dari Jakarta ke Surabaya",
   "drag": "Geser untuk menggerakkan truk",
   "parcel": "Paket Anda",
@@ -256,14 +251,8 @@
  },
  "slash": {
   "meta": "Mobile dan backend developer, penuh waktu, Waru, Jawa Timur. Januari 2024 sampai Januari 2025.",
-  "lead": "Saya merancang dan membangun aplikasi pemantauan menara seluler di Timor-Leste, dengan pendapatan, pelanggan, dan status menara di peta langsung.",
-  "rows": [
-   "Flutter dan Leaflet, membaca kode area, ID sel, dan kekuatan sinyal untuk menemukan menara terdekat",
-   "Dasbor yang membandingkan per bulan, per tahun, dan bulan berjalan",
-   "Integrasi Shopify, TikTok Shop, dan Shopee untuk backend kasir, dengan Laravel Lumen",
-   "Kios swalayan dan aplikasi pendamping untuk tablet",
-   "Ikut pitch BEKUP 2025, produknya masuk 20 besar"
-  ],
+  "lead": "Saya membangun aplikasi full-stack di bidang telekomunikasi dan ritel, untuk memantau menara seluler dan menghubungkan toko ke marketplace. Produk yang kami ajukan di BEKUP 2025 masuk 20 besar.",
+  "stack": "Flutter, Leaflet, Laravel Lumen",
   "pin": "Posisi ponsel. Gunakan tombol panah untuk menggesernya.",
   "caption": "Geser pin untuk mencari menara terdekat. Posisi menaranya dikarang untuk halaman ini."
  },
@@ -271,11 +260,7 @@
   "title": "Awalnya magang dan sebuah mesin kasir",
   "meta": "Mobile developer dan ketua proyek di Slash Studio, Waru, Jawa Timur. Juli sampai November 2023.",
   "lead": "Saya memimpin tim sesama peserta magang membangun aplikasi kasir untuk Kedai Melissa, dan menyiapkan dasar Flutter untuk kasir mobile milik studio.",
-  "rows": [
-   "Menerjemahkan kebutuhan kedai dan pelanggannya menjadi rencana teknis",
-   "Merawat dan mengembangkan API Laravel Lumen, dengan API dan webhook Shopify",
-   "Membuat aplikasi web absensi untuk tim dengan Tailwind CSS"
-  ],
+  "stack": "Flutter, Laravel Lumen, Tailwind CSS",
   "total": "Total",
   "pay": "Terima pembayaran",
   "caption": "Kasir kecil yang benar-benar jalan. Menu dan harganya contoh, dibuat untuk halaman ini."

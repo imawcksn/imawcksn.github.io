@@ -4,7 +4,7 @@
  "share": "See how I gather requirements, choose the solution, build it and keep it healthy, floor by floor.",
  "imageAlt": "A red and white fuel tanker on a Jakarta road at sunset, with the name Imam Wicaksono Suherman across the sky.",
  "skip": "Skip to the work",
- "scene": "A drive that follows the page: a Jakarta road at sunset with a fuel tanker in the lane ahead, an office building that opens floor by floor, a harbour, a petrol station, a cargo hub, the hills of Dili, a small kedai in Waru, and Jakarta again in the morning.",
+ "scene": "A drive that follows the page: a Jakarta road at sunset with a fuel tanker in the lane ahead, an office building that opens floor by floor, a harbour, a petrol station, a cargo hub, hills with cell towers, a small kedai in Waru, and Jakarta again in the morning.",
  "ui": {
   "menu": "Page",
   "stops": "Stops",
@@ -222,13 +222,13 @@
     "January 2025 to February 2026",
     "Blueray Cargo",
     "Mobile developer",
-    "More than four production apps for logistics, staff, finance and customers."
+    "Mobile apps for logistics, from daily operations to shipment tracking."
    ],
    [
     "January 2024 to January 2025",
     "Slash Studio",
     "Mobile and backend developer",
-    "A monitoring app for cell towers in Timor-Leste, and shop integrations."
+    "Full-stack apps for telecom and retail."
    ],
    [
     "July to November 2023",
@@ -242,13 +242,8 @@
  },
  "blueray": {
   "meta": "Mobile developer, full time, West Jakarta. January 2025 to February 2026.",
-  "lead": "I built and released more than four production apps, covering logistics operations, staff and finance workflows, and shipment tracking for customers.",
-  "rows": [
-   "Published to Google Play, the App Store and WeChat Mini Programs, in Flutter, TypeScript and Kotlin",
-   "Live GPS tracking, WebSocket updates, push notifications and deep links",
-   "Financial transactions, role-based access and several interface languages",
-   "Releases through Codemagic and Shorebird, with Crashlytics watching and forced updates set from the backend"
-  ],
+  "lead": "I built and released mobile apps for the logistics business, to run its daily operations and to let customers follow their shipments.",
+  "stack": "Flutter, TypeScript, Kotlin, Firebase",
   "map": "Map of Java with a route from Jakarta to Surabaya",
   "drag": "Drag to move the truck",
   "parcel": "Your parcel",
@@ -256,14 +251,8 @@
  },
  "slash": {
   "meta": "Mobile and backend developer, full time, Waru, East Java. January 2024 to January 2025.",
-  "lead": "I designed and built a monitoring app for cell tower operations in Timor-Leste, with revenue, subscribers and tower status on a live map.",
-  "rows": [
-   "Flutter and Leaflet, reading area code, cell ID and signal strength to find nearby towers",
-   "Dashboards comparing by month, by year and month to date",
-   "Shopify, TikTok Shop and Shopee integrations for the point-of-sale backend, in Laravel Lumen",
-   "A self-service kiosk and a helper app for tablets",
-   "Took part in the BEKUP 2025 pitch, where the product placed in the Top 20"
-  ],
+  "lead": "I built full-stack apps for telecom and retail, to monitor cell towers and to connect shops to marketplaces. The product we pitched at BEKUP 2025 placed in the Top 20.",
+  "stack": "Flutter, Leaflet, Laravel Lumen",
   "pin": "Phone position. Use the arrow keys to move.",
   "caption": "Drag the pin to find the nearest tower. Tower positions are made up for this page."
  },
@@ -271,11 +260,7 @@
   "title": "Where it started: an internship and a till",
   "meta": "Mobile developer and project leader at Slash Studio, Waru, East Java. July to November 2023.",
   "lead": "I led a team of fellow interns on a point of sale for Kedai Melissa, and laid the Flutter groundwork for the studio’s mobile till.",
-  "rows": [
-   "Turned what the shop and its customers needed into a technical plan",
-   "Kept up and extended the Laravel Lumen API, with Shopify’s APIs and webhooks",
-   "Built an attendance web app for the team with Tailwind CSS"
-  ],
+  "stack": "Flutter, Laravel Lumen, Tailwind CSS",
   "total": "Total",
   "pay": "Take payment",
   "caption": "A small till that works. The menu and prices are samples, drawn for this page."
