@@ -1,6 +1,6 @@
 {
- "title": "Imam Wicaksono Suherman, product engineer di Jakarta",
- "about": "Product engineer di Jakarta. Perangkat lunak untuk pengiriman BBM, kargo, telekomunikasi, dan ritel, dibangun bersama penggunanya.",
+ "title": "Imam Wicaksono Suherman, software engineer di Jakarta",
+ "about": "Software engineer di Jakarta. Perangkat lunak untuk pengiriman BBM, kargo, telekomunikasi, dan ritel, dibangun bersama penggunanya.",
  "share": "Lihat cara saya menggali kebutuhan, memilih solusi, membangun, dan menjaganya tetap sehat, lantai demi lantai.",
  "imageAlt": "Mobil tangki merah putih di jalan Jakarta saat matahari terbenam, dengan nama Imam Wicaksono Suherman di langit.",
  "skip": "Langsung ke pekerjaan",
@@ -40,7 +40,7 @@
    "Kontak"
   ]
  ],
- "hello": "Saya product engineer di Jakarta. Saya cari tahu apa yang orang butuhkan, memilih solusi terbaiknya, lalu membangun dan menjaganya tetap sehat setelah rilis.",
+ "hello": "Saya software engineer di Jakarta. Saya cari tahu apa yang orang butuhkan, memilih solusi terbaiknya, lalu membangun dan menjaganya tetap sehat setelah rilis.",
  "go": [
   "Kirim email",
   "Lihat pekerjaan saya"
@@ -181,7 +181,7 @@
   ]
  },
  "pertamina": {
-  "meta": "Software dan product engineer, penuh waktu lewat PT Mitra Transformasi Digital. Sejak April 2026.",
+  "meta": "Software engineer, penuh waktu lewat PT Mitra Transformasi Digital. Sejak April 2026.",
   "lead": "Saya membangun perangkat lunak di balik pengiriman BBM dan LPG: aplikasi yang dipakai sopir dan SPBU, situs tempat kantor bekerja, dan layanan di belakang keduanya. Saya menggali kebutuhan dari penggunanya, merekomendasikan solusi kepada pemangku kepentingan, lalu merilis dan terus memperbaikinya.",
   "stack": "TypeScript, Vue, Next.js, Capacitor, C#, .NET, MongoDB, SQL Server",
   "systemsTitle": "Sistem utama yang saya bangun",
@@ -254,7 +254,7 @@
    [
     "April 2026 sampai sekarang",
     "Pertamina Patra Niaga",
-    "Software dan product engineer, lewat PT Mitra Transformasi Digital",
+    "Software engineer, lewat PT Mitra Transformasi Digital",
     "Aplikasi, situs, dan layanan di balik pengiriman BBM dan LPG."
    ],
    [

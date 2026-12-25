@@ -1,6 +1,6 @@
 {
- "title": "Imam Wicaksono Suherman, product engineer in Jakarta",
- "about": "Product engineer in Jakarta. Software for fuel deliveries, cargo, telecom and retail, built with the people who use it.",
+ "title": "Imam Wicaksono Suherman, software engineer in Jakarta",
+ "about": "Software engineer in Jakarta. Software for fuel deliveries, cargo, telecom and retail, built with the people who use it.",
  "share": "See how I gather requirements, choose the solution, build it and keep it healthy, floor by floor.",
  "imageAlt": "A red and white fuel tanker on a Jakarta road at sunset, with the name Imam Wicaksono Suherman across the sky.",
  "skip": "Skip to the work",
@@ -40,7 +40,7 @@
    "Contact"
   ]
  ],
- "hello": "I’m a product engineer in Jakarta. I work out what people need, choose the best way to solve it, then build it and keep it healthy after release.",
+ "hello": "I’m a software engineer in Jakarta. I work out what people need, choose the best way to solve it, then build it and keep it healthy after release.",
  "go": [
   "Email Imam",
   "See what I do"
@@ -181,7 +181,7 @@
   ]
  },
  "pertamina": {
-  "meta": "Software and product engineer, full time through PT Mitra Transformasi Digital. Since April 2026.",
+  "meta": "Software engineer, full time through PT Mitra Transformasi Digital. Since April 2026.",
   "lead": "I build the software behind fuel and LPG deliveries: the mobile app that drivers and stations use, the website the offices work in, and the services under both. I gather requirements from the people who use it, recommend the solution to stakeholders, then ship it and keep improving it.",
   "stack": "TypeScript, Vue, Next.js, Capacitor, C#, .NET, MongoDB, SQL Server",
   "systemsTitle": "Key systems I built",
@@ -254,7 +254,7 @@
    [
     "April 2026 to now",
     "Pertamina Patra Niaga",
-    "Software and product engineer, through PT Mitra Transformasi Digital",
+    "Software engineer, through PT Mitra Transformasi Digital",
     "The app, the website and the services behind fuel and LPG deliveries."
    ],
    [

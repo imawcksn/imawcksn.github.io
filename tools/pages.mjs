@@ -1,6 +1,7 @@
-// Writes the four pages from one template and content/en.json, content/id.json: /, /id/, /pertamina/, /id/pertamina/. Run by npm run build.
+// Writes the pages from one template and content/en.json, content/id.json: / and /id/. Run by npm run build.
+// The Pertamina detail page (/pertamina/, /id/pertamina/) is switched off: nobody can open it and nothing links to it. Add 'pertamina' to ON to bring back the page and its button.
 import fs from 'fs';import path from 'path';import {FLOORS} from '../src/floors.js';
-const SITE='https://imawcksn.github.io',MAIL='imamwicaksonosuherman@gmail.com',LANGS=['en','id'];
+const SITE='https://imawcksn.github.io',MAIL='imamwicaksonosuherman@gmail.com',LANGS=['en','id'],ON=['home'];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 // data-t marks text, data-a the attributes, that change with the language
 const e=(tag,text,at='')=>`<${tag}${at&&' '+at} data-t>${esc(text)}</${tag}>`;
@@ -43,7 +44,7 @@ ${floor(6,lang,t.next.title,t.next.items.map(([a,b])=>`<p>${e('b',a+'.')} ${e('s
 
 <section id="pertamina" aria-labelledby="h-ppn">
 ${sheet({side:'right',cam:'ppn',colour:'red'},`<header><h2 id="h-ppn">Pertamina Patra Niaga</h2>${e('p',t.pertamina.meta,'class="meta"')}</header>${e('p',t.pertamina.lead)}<p class="stack">${t.pertamina.stack}</p>`)}
-${sheet({side:'left',cam:'systems',colour:'teal',label:'h-systems'},`${e('h3',t.pertamina.systemsTitle,'id="h-systems"')}${rows(t.pertamina.systems)}${e('a',t.pertamina.more,`class="btn quiet" href="${href(lang,'pertamina')}" data-a="href"`)}`)}
+${sheet({side:'left',cam:'systems',colour:'teal',label:'h-systems'},`${e('h3',t.pertamina.systemsTitle,'id="h-systems"')}${rows(t.pertamina.systems)}${ON.includes('pertamina')?e('a',t.pertamina.more,`class="btn quiet" href="${href(lang,'pertamina')}" data-a="href"`):''}`)}
 ${sheet({side:'right',cam:'care',colour:'lime',label:'h-care'},`${e('h3',t.pertamina.careTitle,'id="h-care"')}${rows(t.pertamina.care)}`)}
 </section>
 
@@ -100,7 +101,7 @@ ${LANGS.map(l=>`<link rel="alternate" hreflang="${l}" href="${SITE}${other(l)}">
 <link rel="stylesheet" href="/css/site.css">
 <script>document.documentElement.classList.add('js',matchMedia('(prefers-reduced-motion:reduce)').matches?'still':'live')${lang==='en'?`;try{if(localStorage.lang==='id')location.replace('/id'+location.pathname+location.hash)}catch{}`:''}</script>
 <script type="module" src="/js/main.js"></script>${main?`
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Imam Wicaksono Suherman","jobTitle":"Product Engineer","url":"${SITE}/","email":"mailto:${MAIL}","address":{"@type":"PostalAddress","addressLocality":"Jakarta","addressCountry":"ID"},"sameAs":["https://github.com/imawcksn","https://www.linkedin.com/in/imawcksn/"]}</script>`:''}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Imam Wicaksono Suherman","jobTitle":"Software Engineer","url":"${SITE}/","email":"mailto:${MAIL}","address":{"@type":"PostalAddress","addressLocality":"Jakarta","addressCountry":"ID"},"sameAs":["https://github.com/imawcksn","https://www.linkedin.com/in/imawcksn/"]}</script>`:''}
 </head>
 <body>
 ${defs}
@@ -116,8 +117,8 @@ ${main?`<nav class="floors" aria-label="${esc(t.ui.floors)}" data-a="aria-label"
 ${main?home(t,lang):pertamina(t,lang)}
 </main>
 ${main?brief(t):''}
-<script type="application/json" id="words">${JSON.stringify({...t.words,stops:t.ui.stops,jobs:main?t.floors.map(f=>f.job):[]}).replace(/</g,'\\u003c')}</script>
+<script type="application/json" id="words">${JSON.stringify({...t.words,...(main?{inspect:undefined,handover:undefined,delivery:undefined}:{}),stops:t.ui.stops,jobs:main?t.floors.map(f=>f.job):[]}).replace(/</g,'\\u003c')}</script>
 </body>
 </html>
 `}
-for(const lang of LANGS){const t=JSON.parse(fs.readFileSync(`content/${lang}.json`,'utf8'));for(const which of['home','pertamina']){const f=path.join('.',href(lang,which),'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,page(lang,which,t))}}
+for(const lang of LANGS){const t=JSON.parse(fs.readFileSync(`content/${lang}.json`,'utf8'));for(const which of ON){const f=path.join('.',href(lang,which),'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,page(lang,which,t))}}

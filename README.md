@@ -17,7 +17,7 @@ npm run poster    # redraws the still pictures and the share image (needs Python
 ```
 
 - `content/en.json`, `content/id.json`: every word on the site
-- `tools/pages.mjs`: the page template. It writes `index.html`, `id/`, `pertamina/` and `id/pertamina/`, so change those through the template
+- `tools/pages.mjs`: the page template. It writes `index.html` and `id/`, so change those through the template. The Pertamina detail page is switched off in its first lines
 - `css/site.css`: the styling, with one colour per floor
 - `src/office.js`, `floors.js`, `walls.js`: the building, its rooms and what hangs on the walls
 - `src/places.js`, `rides.js`, `signs.js`, `people.js`: the road, the traffic, the signs and everyone in them
